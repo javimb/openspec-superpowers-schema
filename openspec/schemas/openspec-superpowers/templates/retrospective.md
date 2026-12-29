@@ -83,30 +83,41 @@ Commit chain (chronological):
 
 ## 6. Promote candidates → long-term learning
 
-Each candidate uses a `- [ ]` checklist:
+> **Filter first**: list only candidates that would have prevented a §2 Miss **or** changed a decision in this cycle **and** are likely to recur, ranked by impact. `(none)` is a valid answer — an empty section is fine when nothing cleared the bar.
 
-- Title: severity emoji (🔴/🟡/📌) + one-sentence learning
-- `→ **Promote to** <destination>` (memory / AGENTS.md / schema / skill / one-off)
-- Two-line body (matching the superpowers feedback memory body schema):
+Each candidate is one `- [ ]` checklist line, prefixed with its status:
+
+```
+- [ ] <status> <severity emoji (🔴/🟡/📌)> **<short rule>** → **Promote to** <destination>
+```
+
+- Destinations: AGENTS.md / config / skill / schema / memory. (`one-off` — "no durable action" — is a valid outcome, distinct from a destination.)
+- `memory` is per-user and never reaches teammates — reserve it for a personal working preference.
+- Two-line body (matching the feedback memory body schema):
   - `> **Why**: <reason; often a past incident or strong preference>`
   - `> **How to apply**: <when/where this guidance kicks in>`
 
-Unchecked `- [ ]` items mean the candidate has not yet been promoted — they can be carried into the next cycle's retro for re-evaluation, or kept as cross-cycle observation points.
+After the promote walk (apply step 6), resolve each candidate to exactly one status — only one carries forward:
 
-> **Carry-forward mechanism**: when writing the next cycle's retro, you can
-> `grep -A 5 '^- \[ \]' openspec/changes/archive/*/retrospective.md` to extract
-> past unchecked candidates, then judge each one: carry-forward into this cycle's §6,
-> promote in-place, or mark stale and stop tracking.
+- `✅ applied` → check the box (`- [x]`): promotion performed; closed.
+- `❌ declined` → check the box (`- [x]`): decline is **final**; closed, never carries.
+- `⏸ deferred` → leave unchecked (`- [ ]`): the only status that carries into the next cycle's retro.
 
-Example:
+> **Carry-forward mechanism**: only deferred (`- [ ]`) candidates carry. When writing the next cycle's retro, extract them with
+> `grep -A 5 '^- \[ \]' openspec/changes/archive/*/retrospective.md`, then judge each: carry forward into this cycle's §6, resolve (apply/decline) in place, or mark stale and stop tracking.
 
-- [ ] 🔴 **<short rule>** → **Promote to memory** (type: feedback)
+<!--
+Example candidates (format reference only — never fill these in as real candidates):
+
+- [x] ✅ applied 🔴 **<short rule>** → **Promote to AGENTS.md** (`<path/to/AGENTS.md>` section)
   > **Why**: <past incident or strong preference that motivated this rule>
   > **How to apply**: <which file / cycle phase / decision moment this kicks in>
 
-- [ ] 🟡 **<another candidate>** → **Promote to project AGENTS.md** (`<path/to/AGENTS.md>` section)
+- [x] ❌ declined 🟡 **<another candidate>** → **Promote to skill** (create or update a skill)
   > **Why**: ...
   > **How to apply**: ...
 
-- [ ] 📌 **<third candidate>** → **One-off** (record only, no promotion)
-  > **Why**: <why it doesn't generalize>
+- [ ] ⏸ deferred 📌 **<third candidate>** → **Promote to memory** (type: feedback)
+  > **Why**: <why it is not yet decided>
+  > **How to apply**: ...
+-->
