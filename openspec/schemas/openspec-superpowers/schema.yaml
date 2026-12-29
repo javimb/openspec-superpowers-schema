@@ -363,6 +363,19 @@ apply:
        - **superpowers:test-driven-development** — every task follows RED-GREEN-REFACTOR. Implementation code written before a failing test is deleted.
        - **superpowers:requesting-code-review** — after each task, a code-reviewer subagent is dispatched to catch spec compliance and code quality issues. A final review runs for the entire implementation before apply concludes.
 
+       Dispatch hygiene relay — subagents do NOT inherit `openspec/config.yaml` or `AGENTS.md`, so every implementer and code-reviewer dispatch prompt MUST carry these two rule sets:
+
+       Schema rules (paste verbatim into each dispatch):
+       - Comments explain why, never what.
+       - No tests that only pin non-behavior (config or version values, file or dependency presence, constants). Tasks marked `No new test` need none.
+       - Versions and coordinates live where the project centralises them (e.g. a version catalog), where automated dependency updates can see them.
+
+       Project rules — the `operations.apply.guidance` entries, returned by `openspec instructions apply` as `operationGuidance`. Leave out the `Review risk (` and `Review checklist:` entries: those feed the PR body (step 5), not subagent hygiene. If `openspec instructions apply` fails or returns no `operationGuidance` (e.g. OpenSpec < 2.1.0, or no `operations.apply.guidance` in `openspec/config.yaml`), carry the schema rules only, and add the missing `operationGuidance` to the step 0 WARNING list.
+
+       Reviewers grade a violation of either rule set as Important.
+
+       Spec-failure severity — a failed spec scenario is at least Important in a task review, never Minor — even when the code matches the plan. The specs are the contract.
+
        This schema does NOT support `superpowers:executing-plans` as a fallback for non-subagent platforms. Per its SKILL.md, executing-plans does not transitively activate TDD or code-review — defeating the rigor that Superpowers brings. If your platform lacks subagent support, use the built-in `spec-driven` schema instead of this one.
 
     3. **Verification**: When all tasks are done, produce the `verify` artifact by invoking **openspec-verify-change** to check completeness, correctness, and coherence. Re-run verify until all blocking issues are resolved.
