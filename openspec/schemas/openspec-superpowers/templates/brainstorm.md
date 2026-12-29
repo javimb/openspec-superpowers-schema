@@ -1,3 +1,7 @@
+## Context Sources
+
+<!-- Material that frames this change: design docs, decision records, tickets, chat threads. -->
+
 ## Design Summary
 
 <!-- Validated design from brainstorming session -->

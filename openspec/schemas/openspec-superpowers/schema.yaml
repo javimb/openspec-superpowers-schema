@@ -24,6 +24,11 @@ artifacts:
       If missing, STOP and inform the user that the Superpowers plugin must be installed.
       Do NOT silently fall back.
 
+      GATHER CONTEXT SOURCES (before invoking the skill):
+      - Before anything else, ask the user for material that frames the change: design docs, decision records, tickets (issues/PRs), and chat threads.
+      - Record the gathered sources in the `## Context Sources` section of brainstorm.md.
+      - Pass the same sources to **superpowers:brainstorming** as input when invoking it, so the skill runs framed by that context.
+
       Use the Skill tool to invoke **superpowers:brainstorming**.
 
       IMPORTANT output redirection:
