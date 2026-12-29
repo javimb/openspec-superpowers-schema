@@ -24,7 +24,7 @@ finishing-a-development-branch follows it.
 
 ## Review risk: HIGH | MEDIUM | LOW
 
-<!-- One sentence, "<reason> because it <why>". -->
+<!-- Replace `HIGH | MEDIUM | LOW` in the heading with the chosen tier. One sentence, "<reason> because it <why>". -->
 
 ## Look closely
 
