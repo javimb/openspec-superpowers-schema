@@ -1,5 +1,6 @@
 ---
 description: Start a change: scaffold it and run brainstorm, design, then proposal.
+argument-hint: <change-name>
 ---
 
 Create or advance an OpenSpec change through its first three artifacts (brainstorm, design, proposal) using the openspec-superpowers schema.

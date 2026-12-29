@@ -1,5 +1,6 @@
 ---
 description: Archive a completed change: promote learnings, sync specs, and merge.
+argument-hint: <change-name>
 ---
 
 Archive a completed OpenSpec change using the openspec-superpowers schema.

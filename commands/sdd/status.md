@@ -1,5 +1,6 @@
 ---
 description: Show where a change stands across the four phases and what to run next.
+argument-hint: <change-name>
 ---
 
 Report the status of an OpenSpec change using the openspec-superpowers schema. This is read-only and offline: do not call `gh` or any network tool.
