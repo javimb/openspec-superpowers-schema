@@ -10,6 +10,13 @@ Implement an OpenSpec change using the openspec-superpowers schema.
 - more than one → ask which change to implement;
 - exactly one → use it.
 
-**Guard before implementing.** Run `openspec instructions apply --change <name> --json` and read `state` and `missingArtifacts`. If `state` is not `"ready"` or `missingArtifacts` is non-empty, STOP and report exactly which artifacts are missing, pointing at `/sdd:specs` (for specs/plan) or `/sdd:new-change` (for brainstorm/design/proposal) as appropriate. Do not proceed.
+**Guard before implementing.** Run `openspec instructions apply --change <name> --json` and read `state` and `missingArtifacts`. `state` is `"blocked"`, `"ready"`, or `"all_done"`:
+
+- `"all_done"` → STOP: apply is already complete. Point the user at `/sdd:archive`.
+- `"blocked"` with non-empty `missingArtifacts` → STOP and report exactly which artifacts are missing, pointing at `/sdd:specs` (for specs/plan) or `/sdd:new-change` (for brainstorm/design/proposal) as appropriate.
+- `"blocked"` with empty `missingArtifacts` → STOP and surface the `instruction` field verbatim (for example an empty plan).
+- `"ready"` → proceed.
+
+Do not implement when the state is anything but `"ready"`.
 
 **Implement.** When the guard passes, run `openspec instructions apply --change <name>` and follow its instruction exactly: create a git worktree, drive subagent-driven development task by task, then verify, retrospective, and PR, and finally the promote-learnings step. Never implement plan tasks in the main conversation — always via the worktree and subagents the instruction prescribes.
