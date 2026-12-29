@@ -80,25 +80,29 @@ brainstorm ──→ design ──→ proposal ──→ specs ──→ plan �
 
 ### Usage
 
+The `/sdd:*` commands walk a change through the schema's phases. Each resolves the change, checks it is at the right step, and delegates to `openspec instructions <artifact>` — the procedures themselves stay in `schema.yaml`, and the commands never re-encode them.
+
+| Command | Phase | Does |
+| --- | --- | --- |
+| `/sdd:new-change` | brainstorm · design · proposal | Scaffolds the change and runs the first three artifacts |
+| `/sdd:specs` | specs · plan | Writes the specs and the TDD micro-task plan |
+| `/sdd:implement` | apply | Implements via worktree + subagent-driven development, then verify + retrospective + PR |
+| `/sdd:status` | — (read-only) | Prints one line mapping artifacts to phases, plus the next command |
+| `/sdd:explain` | — (read-only) | Renders design.md or plan.md to a quick HTML page |
+| `/sdd:archive` | archive | Promotes learnings, syncs specs, archives, merges |
+
 #### Step-by-step flow (recommended)
 
 ```bash
-/opsx:new my-feature # → scaffolds new change
-/opsx:continue       # → brainstorm + design (interactive dialogue)
-/opsx:continue       # → proposal
-/opsx:continue       # → specs
-/opsx:continue       # → plan
-/opsx:apply          # → implementation with subagent-driven-development (TDD + code-review), evidence-based verification steps, retrospective and PR
-/opsx:archive        # → syncs specs and archives change, updates PR
+/sdd:new-change my-feature   # → scaffold + brainstorm + design + proposal
+/sdd:specs my-feature        # → specs + plan
+/sdd:implement my-feature    # → worktree + subagent-driven development, verify, retrospective, PR
+/sdd:archive my-feature      # → promote learnings, sync specs, archive, merge
 ```
 
-#### Quick flow
+`/sdd:status` and `/sdd:explain` are read-only helpers available at any point.
 
-```bash
-/opsx:ff my-feature  # → one-shot: scaffold + brainstorm + proposal + design + specs + plan
-/opsx:apply          # → implementation with subagent-driven-development (TDD + code-review), evidence-based verification steps, retrospective and PR
-/opsx:archive        # → syncs specs and archives change, updates PR
-```
+OpenSpec's own `/opsx:*` commands remain available as the native alternative.
 
 ### Differences from OpenSpec's default `spec-driven` schema:
 
@@ -136,26 +140,26 @@ Superpowers skills have default output paths (for example, brainstorming writes 
 
 ## Entry gates
 
-This schema's instructions only fire when invoked through `/opsx:*` commands. If you trigger Superpowers skills via narrative — for example, by saying "let's discuss the architecture" — the default behavior bypasses the schema. Brainstorming will still write to `docs/superpowers/specs/`, defeating the integration's redirection.
+This schema's instructions only fire when invoked through the `/sdd:*` commands. If you trigger Superpowers skills via narrative — for example, by saying "let's discuss the architecture" — the default behavior bypasses the schema. Brainstorming will still write to `docs/superpowers/specs/`, defeating the integration's redirection.
 
 This section covers two topics:
 
 1. When you don't need to enter the schema at all (just open a PR)
-2. When verbal brainstorming should be promoted to an `opsx` change
+2. When verbal brainstorming should be promoted to an `/sdd:*` change
 
 ### When NOT to enter the schema (direct PR)
 
-Not every change needs an OpenSpec change. Some scenarios should skip `opsx` entirely:
+Not every change needs an OpenSpec change. Some scenarios should skip the change flow entirely:
 
 
 | Scenario                                                  | Needs an opsx change?                                             | What to do                      |
 | --------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------- |
-| New feature / new capability                              | ✅ Yes                                                             | `/opsx:new <name>`              |
-| Breaking change                                           | ✅ Yes                                                             | `/opsx:new <name>`              |
-| Architecture change                                       | ✅ Yes                                                             | `/opsx:new <name>`              |
-| Build tooling tweak (linter rule, coverage threshold)     | ⚠️ It depends on the level of detail in your tooling specs.       | `/opsx:new <name>` or direct PR |
-| Documentation update / typo fix                           | ⚠️ It depends on the level of detail in your documentation specs. | `/opsx:new <name>` or direct PR |
-| Test backfill / coverage                                  | ⚠️ It depends on the level of detail in your tests specs.         | `/opsx:new <name>` or direct PR |
+| New feature / new capability                              | ✅ Yes                                                             | `/sdd:new-change <name>`              |
+| Breaking change                                           | ✅ Yes                                                             | `/sdd:new-change <name>`              |
+| Architecture change                                       | ✅ Yes                                                             | `/sdd:new-change <name>`              |
+| Build tooling tweak (linter rule, coverage threshold)     | ⚠️ It depends on the level of detail in your tooling specs.       | `/sdd:new-change <name>` or direct PR |
+| Documentation update / typo fix                           | ⚠️ It depends on the level of detail in your documentation specs. | `/sdd:new-change <name>` or direct PR |
+| Test backfill / coverage                                  | ⚠️ It depends on the level of detail in your tests specs.         | `/sdd:new-change <name>` or direct PR |
 | Bug fix (restoring intended behavior, no contract change) | ❌ No                                                              | Direct PR                       |
 | Non-breaking dependency upgrade                           | ❌ No                                                              | Direct PR                       |
 | Config value tweak (no structural change)                 | ❌ No                                                              | Direct PR                       |
@@ -165,7 +169,7 @@ Not every change needs an OpenSpec change. Some scenarios should skip `opsx` ent
 
 If `superpowers:brainstorming` was triggered via narrative ("let's brainstorm the architecture") in a project that uses this schema, the brainstorming output **MUST NOT** land in `docs/superpowers/specs/` — that bypasses the schema's output redirection and creates orphan artifacts.
 
-The correct flow: keep brainstorming verbally until all 5 conditions below hold, then promote to `/opsx:propose` or `/opsx:new` so the agreed design lands in `openspec/changes/<name>/brainstorm.md`.
+The correct flow: keep brainstorming verbally until all 5 conditions below hold, then promote to `/sdd:new-change` so the agreed design lands in `openspec/changes/<name>/brainstorm.md`.
 
 1. **Scope locked** — one sentence describes what's in / out, and the scope doesn't keep growing each turn
 2. **Major design forks resolved** — alternatives have been weighed and one chosen; remaining unknowns are **explicit TBDs** (with owner and impact-scope statement), not "haven't thought about it yet"
@@ -175,8 +179,8 @@ The correct flow: keep brainstorming verbally until all 5 conditions below hold,
 
 If any condition is missing, keep brainstorming. When all five are met:
 
-- The model **should proactively suggest** "this looks ready for `/opsx:propose` — want to open a change?".
-- The user **may also explicitly say** "open this as an opsx change".
+- The model **should proactively suggest** "this looks ready for `/sdd:new-change` — want to open a change?".
+- The user **may also explicitly say** "open this as an `/sdd` change".
 - Either way, **promotion requires a deliberate human ack** — never automatic.
 
 ## License
