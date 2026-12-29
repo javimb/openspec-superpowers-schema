@@ -276,13 +276,13 @@ artifacts:
 
          §5) **Surprises** — assumptions that turned out wrong
 
-         §6) **Promote candidates → long-term learning** — use a `- [ ]` checklist (not a flat table). Each candidate:
+         §6) **Promote candidates → long-term learning** — use a `- [ ]` checklist (not a flat table). Filter first: list only candidates that would have prevented a §2 Miss or changed a decision in this cycle AND are likely to recur, ranked by impact. `(none)` is a valid answer. Each candidate:
 
-             - Title with severity emoji (🔴/🟡/📌) + one- sentence learning
-             - `→ **Promote to** <destination>` (memory / AGENTS.md / schema / skill / one-off)
+             - Title with severity emoji (🔴/🟡/📌) + one-sentence learning
+             - `→ **Promote to** <destination>` (AGENTS.md / config / skill / schema / memory / one-off)
              - Two body lines aligned with the feedback memory schema: `> **Why**: <reason>` and `> **How to apply**: <trigger condition>`
 
-             Unchecked `- [ ]` items represent in-flight candidates that carry into the next cycle's retro for re-evaluation. The checklist + Why/How body shape lets candidates transfer mechanically to memory without re-writing.
+             After the promote walk (apply step 6), each candidate resolves to a final status: `✅ applied`, `❌ declined` (decline is final), or `⏸ deferred`. Only deferred candidates carry into the next cycle's retro for re-evaluation; applied and declined candidates are closed. The checklist + Why/How body shape lets applied candidates transfer mechanically to memory without re-writing.
 
          **Skipped-skill rules for §4**:
 
@@ -392,12 +392,16 @@ apply:
        - Present the candidate's title + one-sentence learning, its proposed destination (the `→ **Promote to**` line), and its `> **Why**` / `> **How to apply**` body lines.
        - Ask the user whether to apply the suggestion. Do NOT apply a candidate without explicit user confirmation.
        - If the user confirms, perform the promotion to the stated destination:
-         - **memory** → write a memory file following the memory schema (Why / How to apply map to the feedback memory body)
          - **AGENTS.md** → add the guidance to AGENTS.md
-         - **schema** → edit this schema
+         - **config** → add a team rule that every apply subagent should receive under `operations.apply.guidance` in `openspec/config.yaml`
          - **skill** → create or update the relevant skill
+         - **schema** → edit this schema
+         - **memory** → write a memory file following the memory schema (Why / How to apply map to the feedback memory body). Memory is per-user and never reaches teammates, so reserve it for a personal working preference.
          - **one-off** → no durable action; acknowledge and move on
-       - When a candidate is applied, check its `- [ ]` box in retrospective.md. Leave any deferred or declined candidate unchecked so it carries into the next cycle's retro for re-evaluation.
+       - Resolve every candidate to a final status and mark it in retrospective.md:
+         - `✅ applied` → promotion performed; check its `- [ ]` box
+         - `❌ declined` → decline is final; check its box — it does not carry into the next cycle's retro
+         - `⏸ deferred` → leave its box unchecked; only deferred candidates carry into the next cycle's retro
 
        If §6 has no unchecked candidates, note that and continue. This step gates archive: the retrospective's promote candidates MUST be reviewed with the user before the change folder is moved.
 
