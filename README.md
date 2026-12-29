@@ -41,8 +41,9 @@ Install the openspec-superpowers schema for OpenSpec into this project:
 6. Run `openspec schemas` and confirm `openspec-superpowers` is listed.
 7. Edit `openspec/config.yaml` to use `schema: openspec-superpowers`
 8. If AGENTS.md (or equivalent) exists, append `openspec/schemas/openspec-superpowers/templates/AGENTS.fragment.md` as a new section. Otherwise, ask me to create it based on the fragment.
-9. Clean up the temp directory.
-10. Show me the final state.
+9. Merge `openspec/schemas/openspec-superpowers/templates/gitattributes.fragment` into the project's root `.gitattributes`: if the file is missing, create it with the fragment's content; otherwise append the fragment's lines (merging any existing section for the same paths).
+10. Clean up the temp directory.
+11. Show me the final state.
 ```
 
 ### Upgrade
@@ -59,8 +60,9 @@ Upgrade the openspec-superpowers schema for OpenSpec in this project:
 5. After my ack, overwrite `openspec/schemas/openspec-superpowers/` in this project with `openspec/schemas/openspec-superpowers/` from the cloned repository.
 6. Run `openspec schema validate openspec-superpowers` to verify.
 7. If AGENTS.md (or equivalent) contains a workflow-routing section referencing openspec-superpowers, show me the diff between that section and the content of `openspec/schemas/openspec-superpowers/templates/AGENTS.fragment.md` from the cloned repo and follow the same ack pattern from steps 4 and 5. Otherwise, append the fragment as a new section.
-8. Clean up the temp directory.
-9. Show me the final state.
+8. If the project's root `.gitattributes` exists, show me the diff between its openspec section (if any) and `openspec/schemas/openspec-superpowers/templates/gitattributes.fragment` from the cloned repo, and follow the same ack pattern from steps 4 and 5. If the file is missing, create it with the fragment's content.
+9. Clean up the temp directory.
+10. Show me the final state.
 ```
 
 ## Workflow
