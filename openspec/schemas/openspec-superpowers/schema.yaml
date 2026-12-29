@@ -329,7 +329,20 @@ apply:
     If missing, STOP and inform the user that the Superpowers plugin must be installed.
     Do NOT silently fall back.
 
-    0. **Pre-flight check**: Confirm the project's expected CLI tools are on PATH. The exact list depends on the project — read plan.md and surface any tool mentioned (e.g., `mvn`/`mvnw`, `docker`, `python3`, `jq`, `glab`/`gh`, `node`/`npm`). If a tool is missing, surface as WARNING (not STOP) — the user may have a fallback. Print the missing list once at apply start so the user isn't surprised mid-cycle.
+    0. **Pre-flight check**: Surface missing tooling BEFORE Task 1's RED step, so failures don't surprise the user mid-cycle.
+
+       a. **Read the pinned toolchain.** Determine what the project pins and where:
+          - Gradle: `languageVersion` in `build.gradle(.kts)`
+          - Go: the `go` directive in `go.mod`
+          - Node: the `engines` field in `package.json`
+          - Python: `requires-python` in `pyproject.toml` / `setup.py`
+          - Version files: `.tool-versions`, `mise.toml`, `.nvmrc`, `.python-version`, `rust-toolchain.toml`
+
+       b. **Ask the build tool which toolchain it would use.** PATH alone misses toolchains the build tool finds itself, so run the build tool's own query (e.g. `./gradlew -q javaToolchains`, `go env GOTOOLCHAIN`, `rustup show`), not just `which`.
+
+       c. **CLI tools on PATH.** Read plan.md and surface any tool mentioned (e.g. `mvn`/`mvnw`, `docker`, `python3`, `jq`, `glab`/`gh`, `node`/`npm`).
+
+       d. **Report.** If a toolchain is missing or undetected, add it to the WARNING list (not STOP) with an install or detection fix. Prefer a persistent user-level setting (e.g. `mise use`, `.tool-versions`, `nvm install`) over a per-command flag. Print the missing list once at apply start.
 
     1. **Workspace**: Use the Skill tool to invoke **superpowers:using-git-worktrees** to create an isolated git worktree for this change.
 
@@ -350,6 +363,19 @@ apply:
        - **superpowers:test-driven-development** — every task follows RED-GREEN-REFACTOR. Implementation code written before a failing test is deleted.
        - **superpowers:requesting-code-review** — after each task, a code-reviewer subagent is dispatched to catch spec compliance and code quality issues. A final review runs for the entire implementation before apply concludes.
 
+       Dispatch hygiene relay — subagents do NOT inherit `openspec/config.yaml` or `AGENTS.md`, so every implementer and code-reviewer dispatch prompt MUST carry these two rule sets:
+
+       Schema rules (paste verbatim into each dispatch):
+       - Comments explain why, never what.
+       - No tests that only pin non-behavior (config or version values, file or dependency presence, constants). Tasks marked `No new test` need none.
+       - Versions and coordinates live where the project centralises them (e.g. a version catalog), where automated dependency updates can see them.
+
+       Project rules — the `operations.apply.guidance` entries, which `openspec instructions apply` prints under `### Operation Guidance (advisory)` (the `operationGuidance` key in `--json` output). Leave out the `Review risk (` and `Review checklist:` entries: those feed the PR body (step 5), not subagent hygiene. If `openspec instructions apply` fails or returns no guidance (e.g. OpenSpec < 2.1.0, or no `operations.apply.guidance` in `openspec/config.yaml`), carry the schema rules only, and surface the missing `operationGuidance` with the same WARNING severity as the pre-flight list.
+
+       Reviewers grade a violation of either rule set as Important.
+
+       Spec-failure severity — a failed spec scenario is at least Important in a task review, never Minor — even when the code matches the plan. The specs are the contract.
+
        This schema does NOT support `superpowers:executing-plans` as a fallback for non-subagent platforms. Per its SKILL.md, executing-plans does not transitively activate TDD or code-review — defeating the rigor that Superpowers brings. If your platform lacks subagent support, use the built-in `spec-driven` schema instead of this one.
 
     3. **Verification**: When all tasks are done, produce the `verify` artifact by invoking **openspec-verify-change** to check completeness, correctness, and coherence. Re-run verify until all blocking issues are resolved.
@@ -359,6 +385,8 @@ apply:
        Why now, not after PR: retrospective is part of this cycle's deliverables and should land in the same PR. Writing it after PR merge produces a separate trailing commit and loses the hot context (running tests, fresh fix memory).
 
     5. **Completion (create a PR)**: After verification + retrospective are both done, use the Skill tool to invoke **superpowers:finishing-a-development-branch**. The branch's PR diff MUST contain the complete change cycle, including the generated artifacts. If it doesn't (e.g., because retrospective or verification was skipped), STOP and complete those first. This is the canonical opening sequence for the PR — do NOT reorder.
+
+       PR body — before invoking finishing-a-development-branch, fill the PR body from the change's artifacts following `openspec/schemas/openspec-superpowers/templates/pr-body.md`: Summary from proposal.md's Why; Review risk tier from the highest matched changed file or kind of change (or overridden by a `Review risk (high|medium|low):` guidance entry); Look closely from design.md's Decisions and Risks; Safe to skim, Open decisions, and Review checklist as described there. A repository's own PR template (e.g. `.github/pull_request_template.md`) wins over `pr-body.md`, because finishing-a-development-branch follows it.
 
     6. **Promote learnings**: After the PR is created and before archiving, walk the user through each unchecked `- [ ]` item under the retrospective's §6 "Promote candidates → long-term learning" section. For each candidate, one at a time:
        - Present the candidate's title + one-sentence learning, its proposed destination (the `→ **Promote to**` line), and its `> **Why**` / `> **How to apply**` body lines.

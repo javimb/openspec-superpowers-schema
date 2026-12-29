@@ -104,6 +104,8 @@ brainstorm ──→ design ──→ proposal ──→ specs ──→ plan �
 | Post-apply  | None                                       | Generates **verify.md** + **retrospective.md**, creates PR                                                                             |
 
 
+Apply also runs a **toolchain pre-flight** — it reads the toolchain the project pins (version files like `.tool-versions` / `.nvmrc`, or build files like `go.mod` / `engines`) and asks the build tool which toolchain it would use (e.g. `./gradlew -q javaToolchains`), surfacing missing or undetected toolchains as WARNINGs before Task 1 — and fills the PR body from the change's artifacts via `templates/pr-body.md` (Summary, Review risk, Look closely, Safe to skim, Open decisions, Review checklist).
+
 ### Superpowers touchpoints
 
 
