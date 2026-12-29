@@ -37,13 +37,19 @@ Install the openspec-superpowers schema for OpenSpec into this project:
 2. Verify that the following Superpowers skills are available: brainstorming, writing-plans, using-git-worktrees, subagent-driven-development, finishing-a-development-branch.
 3. Clone https://github.com/javimb/openspec-superpowers-schema to a temp directory.
 4. Copy the `openspec/schemas/openspec-superpowers/` from the cloned repository to `openspec/schemas/openspec-superpowers/` in the current project.
-5. Run `openspec schema validate openspec-superpowers` to verify.
-6. Run `openspec schemas` and confirm `openspec-superpowers` is listed.
-7. Edit `openspec/config.yaml` to use `schema: openspec-superpowers`
-8. If AGENTS.md (or equivalent) exists, append `openspec/schemas/openspec-superpowers/templates/AGENTS.fragment.md` as a new section. Otherwise, ask me to create it based on the fragment.
-9. Merge `openspec/schemas/openspec-superpowers/templates/gitattributes.fragment` into the project's root `.gitattributes`: if the file is missing, create it with the fragment's content; otherwise append the fragment's lines (merging any existing section for the same paths).
-10. Clean up the temp directory.
-11. Show me the final state.
+5. Copy the `/sdd:*` slash commands and the `sdd-explain` skill, auto-detecting the harness:
+   a. Detect the harness from existing project dot-dirs and config (`.claude/`, `.opencode/`, `opencode.json` / `opencode.jsonc`, `CLAUDE.md`, `AGENTS.md`, `.agents/`, `.codex/`, `.cursor/`, `.gemini/`, `.antigravity/`, `.pi/`, `.copilot/`) and from binaries on `PATH` (`claude`, `opencode`, `codex`, `gemini`, `agy`, `pi`, `cursor`).
+   b. Copy from the cloned repo:
+      - `commands/sdd/` → the harness's commands dir: Claude Code → `.claude/commands/sdd/`, OpenCode → `.opencode/commands/sdd/`.
+      - `skills/sdd-explain/` → the harness's skills dir: Claude Code → `.claude/skills/sdd-explain/`, OpenCode → `.opencode/skills/sdd-explain/` (or `.agents/skills/sdd-explain/`), `.agents/`-aware harnesses (Codex, Cursor, Gemini) → `.agents/skills/sdd-explain/`.
+   c. If exactly one harness is detected, copy there. If several are detected, copy to all of them and list which. If none is detected or it is ambiguous, ask me which harness to target. Harnesses without native slash commands (Codex, Pi) get the skill only.
+6. Run `openspec schema validate openspec-superpowers` to verify.
+7. Run `openspec schemas` and confirm `openspec-superpowers` is listed.
+8. Edit `openspec/config.yaml` to use `schema: openspec-superpowers`
+9. If AGENTS.md (or equivalent) exists, append `openspec/schemas/openspec-superpowers/templates/AGENTS.fragment.md` as a new section. Otherwise, ask me to create it based on the fragment.
+10. Merge `openspec/schemas/openspec-superpowers/templates/gitattributes.fragment` into the project's root `.gitattributes`: if the file is missing, create it with the fragment's content; otherwise append the fragment's lines (merging any existing section for the same paths).
+11. Clean up the temp directory.
+12. Show me the final state.
 ```
 
 ### Upgrade
@@ -61,8 +67,9 @@ Upgrade the openspec-superpowers schema for OpenSpec in this project:
 6. Run `openspec schema validate openspec-superpowers` to verify.
 7. If AGENTS.md (or equivalent) contains a workflow-routing section referencing openspec-superpowers, show me the diff between that section and the content of `openspec/schemas/openspec-superpowers/templates/AGENTS.fragment.md` from the cloned repo and follow the same ack pattern from steps 4 and 5. Otherwise, append the fragment as a new section.
 8. If the project's root `.gitattributes` exists, show me the diff between its openspec section (if any) and `openspec/schemas/openspec-superpowers/templates/gitattributes.fragment` from the cloned repo, and follow the same ack pattern from steps 4 and 5. If the file is missing, create it with the fragment's content.
-9. Clean up the temp directory.
-10. Show me the final state.
+9. Re-copy the `/sdd:*` slash commands and the `sdd-explain` skill from the cloned repo, re-detecting the harness as in the install instructions (existing `.claude/`, `.opencode/`, etc.): overwrite `commands/sdd/` into the harness's commands dir and `skills/sdd-explain/` into the harness's skills dir. If the harness is ambiguous, ask me.
+10. Clean up the temp directory.
+11. Show me the final state.
 ```
 
 ## Workflow
