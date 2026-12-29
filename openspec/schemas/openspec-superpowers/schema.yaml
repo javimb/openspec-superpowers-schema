@@ -329,7 +329,20 @@ apply:
     If missing, STOP and inform the user that the Superpowers plugin must be installed.
     Do NOT silently fall back.
 
-    0. **Pre-flight check**: Confirm the project's expected CLI tools are on PATH. The exact list depends on the project — read plan.md and surface any tool mentioned (e.g., `mvn`/`mvnw`, `docker`, `python3`, `jq`, `glab`/`gh`, `node`/`npm`). If a tool is missing, surface as WARNING (not STOP) — the user may have a fallback. Print the missing list once at apply start so the user isn't surprised mid-cycle.
+    0. **Pre-flight check**: Surface missing tooling BEFORE Task 1's RED step, so failures don't surprise the user mid-cycle.
+
+       a. **Read the pinned toolchain.** Determine what the project pins and where:
+          - Gradle: `languageVersion` in `build.gradle(.kts)`
+          - Go: the `go` directive in `go.mod`
+          - Node: the `engines` field in `package.json`
+          - Python: `requires-python` in `pyproject.toml` / `setup.py`
+          - Version files: `.tool-versions`, `mise.toml`, `.nvmrc`, `.python-version`, `rust-toolchain.toml`
+
+       b. **Ask the build tool which toolchain it would use.** PATH alone misses toolchains the build tool finds itself, so run the build tool's own query (e.g. `./gradlew -q javaToolchains`, `go version`, `rustup show`), not just `which`.
+
+       c. **CLI tools on PATH.** Read plan.md and surface any tool mentioned (e.g. `mvn`/`mvnw`, `docker`, `python3`, `jq`, `glab`/`gh`, `node`/`npm`).
+
+       d. **Report.** If a toolchain is missing or undetected, add it to the WARNING list (not STOP) with an install or detection fix. Prefer a persistent user-level setting (e.g. `mise use`, `.tool-versions`, `nvm install`) over a per-command flag. Print the missing list once at apply start.
 
     1. **Workspace**: Use the Skill tool to invoke **superpowers:using-git-worktrees** to create an isolated git worktree for this change.
 
