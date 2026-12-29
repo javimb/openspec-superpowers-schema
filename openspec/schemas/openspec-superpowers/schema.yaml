@@ -107,6 +107,11 @@ artifacts:
       - New capabilities: use the exact kebab-case name from the proposal (specs/<capability>/spec.md).
       - Modified capabilities: use the existing spec folder name from openspec/specs/<capability>/ when creating the delta spec at specs/<capability>/spec.md.
 
+      Purpose (new capabilities only):
+      - New capabilities: add a `## Purpose` section before `## ADDED Requirements`, with one or two sentences (50+ characters minimum) summarizing what the capability delivers and why it matters.
+      - Modified capabilities: OMIT `## Purpose` — `openspec archive` keeps the main spec's existing Purpose.
+      - Why: a missing or comment-only Purpose causes `openspec archive` to write a `TBD` placeholder into the archived spec, and `openspec validate --strict` rejects a Purpose shorter than 50 characters.
+
       Delta operations (use ## headers):
       - **ADDED Requirements**: New capabilities
       - **MODIFIED Requirements**: Changed behavior - MUST include full updated content
