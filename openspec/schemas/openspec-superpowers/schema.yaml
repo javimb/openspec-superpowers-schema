@@ -164,6 +164,8 @@ artifacts:
       Pass the specs (WHAT to build), design.md (HOW to build it), and proposal.md (the full scope of What Changes and Impact) to the skill as the input for decomposition. Review proposal.md's "What Changes" and "Impact" sections to ensure the plan captures EVERY task the change requires — including work that is scoped in the proposal but not fully elaborated in the specs or design (e.g. migration steps, dependency updates, affected-system touchpoints). Cross-check the derived task list against proposal.md so nothing in the agreed scope is dropped.
 
       plan.md is the sole implementation checklist and progress ledger — its `- [ ]` checkboxes are what the apply phase tracks and verify audits, so every unit of work MUST be a checkbox.
+
+      Task markers for no-behavior tasks: a task that changes no behavior (config or version values, generated code, docs) has no RED step. The implementer subagent can't ask a human for the TDD skill's config exception, so such a task's step says `No new test: <why>` and names the existing command that verifies it. The exemption is granted at plan review, not by the implementer.
     requires:
       - proposal
       - specs
@@ -360,7 +362,7 @@ apply:
        - You (the controller) own this commit — the implementer's reviewed commits are already made. If a pre-commit formatter rewrites plan.md, re-stage and commit.
 
        IMPORTANT — transitive skill activation: subagent-driven-development internally enforces the following skills, so you do NOT need to invoke them manually:
-       - **superpowers:test-driven-development** — every task follows RED-GREEN-REFACTOR. Implementation code written before a failing test is deleted.
+       - **superpowers:test-driven-development** — every task follows RED-GREEN-REFACTOR, except tasks marked `No new test`, which skip RED-GREEN-REFACTOR and instead run the named verification command. Implementation code written before a failing test is deleted.
        - **superpowers:requesting-code-review** — after each task, a code-reviewer subagent is dispatched to catch spec compliance and code quality issues. A final review runs for the entire implementation before apply concludes.
 
        Dispatch hygiene relay — subagents do NOT inherit `openspec/config.yaml` or `AGENTS.md`, so every implementer and code-reviewer dispatch prompt MUST carry these two rule sets:
