@@ -12,6 +12,22 @@ Formatting hard rules (OpenSpec will validate):
 - Scenario MUST use level-4 (`####`); level-3 or bullet will silently fail
 -->
 
+## Purpose
+
+<!--
+New-capability deltas only — write a one- or two-sentence Purpose (50+ characters
+minimum) describing what this capability delivers and why it matters.
+
+For MODIFIED / REMOVED / RENAMED deltas, OMIT this section entirely: `openspec archive`
+keeps the main spec's existing Purpose.
+
+Why it matters: a missing or comment-only Purpose causes `openspec archive` to write a
+`TBD` placeholder into the archived spec, and `openspec validate --strict` rejects a
+Purpose shorter than 50 characters.
+-->
+
+<!-- requirement purpose — one or two sentences, 50+ characters minimum -->
+
 ## ADDED Requirements
 
 <!-- New behavior. List new Requirements this change will add to the capability. -->
