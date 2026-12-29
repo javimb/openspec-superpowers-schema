@@ -1,5 +1,6 @@
 ---
 description: Implement a change's plan using worktrees and subagent-driven development.
+argument-hint: <change-name>
 ---
 
 Implement an OpenSpec change using the openspec-superpowers schema.

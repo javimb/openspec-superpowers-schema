@@ -1,5 +1,6 @@
 ---
 description: Write the specs and implementation plan for a change.
+argument-hint: <change-name>
 ---
 
 Produce the specs and plan artifacts for an OpenSpec change using the openspec-superpowers schema.

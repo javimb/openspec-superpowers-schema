@@ -1,5 +1,6 @@
 ---
 description: Explain a change's design.md or plan.md as a quick HTML page.
+argument-hint: <change-name> [design|plan]
 ---
 
 Explain a change's `design.md` or `plan.md` using the `sdd-explain` skill.
