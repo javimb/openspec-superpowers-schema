@@ -386,6 +386,8 @@ apply:
 
     5. **Completion (create a PR)**: After verification + retrospective are both done, use the Skill tool to invoke **superpowers:finishing-a-development-branch**. The branch's PR diff MUST contain the complete change cycle, including the generated artifacts. If it doesn't (e.g., because retrospective or verification was skipped), STOP and complete those first. This is the canonical opening sequence for the PR — do NOT reorder.
 
+       PR body — before invoking finishing-a-development-branch, fill the PR body from the change's artifacts following `templates/pr-body.md`: Summary from proposal.md's Why; Review risk tier from the highest matched changed file or kind of change; Look closely from design.md's Decisions and Risks; Safe to skim, Open decisions, and Review checklist as described there. A repository's own PR template (e.g. `.github/pull_request_template.md`) wins over `pr-body.md`, because finishing-a-development-branch follows it.
+
     6. **Promote learnings**: After the PR is created and before archiving, walk the user through each unchecked `- [ ]` item under the retrospective's §6 "Promote candidates → long-term learning" section. For each candidate, one at a time:
        - Present the candidate's title + one-sentence learning, its proposed destination (the `→ **Promote to**` line), and its `> **Why**` / `> **How to apply**` body lines.
        - Ask the user whether to apply the suggestion. Do NOT apply a candidate without explicit user confirmation.
