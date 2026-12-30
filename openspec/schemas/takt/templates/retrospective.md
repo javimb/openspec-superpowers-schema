@@ -103,7 +103,7 @@ After apply step 5 (Queue learnings), mark each candidate as queued and link its
 
 - `📥 queued → [\`openspec/learnings.md#<slug>\`](../../learnings.md#<slug>)`
 
-Do **not** record `applied` / `declined` / `deferred` here — `openspec/learnings.md` owns resolution status, and `/sdd:learnings` moves resolved entries to its `## Resolved` section. Pending entries persist in the inbox until triaged; there is no per-retro carry-forward step.
+Do **not** record `applied` / `declined` / `deferred` here — `openspec/learnings.md` owns resolution status, and `/takt:learnings` moves resolved entries to its `## Resolved` section. Pending entries persist in the inbox until triaged; there is no per-retro carry-forward step.
 
 <!--
 Example candidates (format reference only — never fill these in as real candidates):

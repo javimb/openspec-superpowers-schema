@@ -1,7 +1,7 @@
 # Learnings
 
 > Central inbox for retrospective promote candidates. Status lives here, not in the retrospective.
-> Resolved entries stay in this file as history. Triage pending entries on demand with `/sdd:learnings`.
+> Resolved entries stay in this file as history. Triage pending entries on demand with `/takt:learnings`.
 
 ## Pending
 

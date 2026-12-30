@@ -23,11 +23,11 @@ jobs:
       - name: Install OpenSpec CLI
         run: npm install -g @fission-ai/openspec@latest
 
-      - name: Validate openspec-superpowers schema
-        run: openspec schema validate openspec-superpowers
+      - name: Validate takt schema
+        run: openspec schema validate takt
 
-      - name: Validate openspec-slim schema
-        run: openspec schema validate openspec-slim
+      - name: Validate takt-slim schema
+        run: openspec schema validate takt-slim
 
       - name: Check shared spec.md template is byte-identical
         run: ./scripts/check-shared-templates.sh

@@ -1,9 +1,9 @@
 ---
-name: sdd-explain
+name: takt-explain
 description: Explain a change's design.md or plan.md as a quick-to-read HTML page with a verdict-first summary and diagrams.
 ---
 
-# sdd-explain
+# takt-explain
 
 Render a change's `design.md` or `plan.md` into a discardable HTML page the user can review in seconds.
 

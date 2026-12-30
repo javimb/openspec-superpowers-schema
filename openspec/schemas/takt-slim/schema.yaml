@@ -1,4 +1,4 @@
-name: openspec-slim
+name: takt-slim
 version: 1
 description: >
   Spec-first workflow for backfills and hotfixes written outside the full
@@ -85,7 +85,7 @@ artifacts:
          `**Code PR:** <ref>` line when a PR carries the code (for a PR URL
          input, that PR; for a commit or code on a branch, the PR that carries
          that code). Put these lines under `## 1. Source`, using exactly the
-         labels `**Input:**` and `**Code PR:**`. `/sdd:archive`'s Archive gate
+         labels `**Input:**` and `**Code PR:**`. `/takt:archive`'s Archive gate
          reads only this section, so keep it machine-readable.
 
       2. **Delta Evidence**: for every requirement in the delta specs, cite a
@@ -132,8 +132,8 @@ apply:
   instruction: |
     This schema has no tasks and invokes no Superpowers skills. Never prompt
     for, plan, test or review the code. There are three named steps: Specs PR,
-    Archive gate and Archive. `/sdd:slim-change` performs step 1 and stops;
-    `/sdd:archive` performs steps 2 and 3 and can run them standalone.
+    Archive gate and Archive. `/takt:slim-change` performs step 1 and stops;
+    `/takt:archive` performs steps 2 and 3 and can run them standalone.
 
     ### 1. Specs PR
 
@@ -153,7 +153,7 @@ apply:
 
     Commit the change artifacts on that branch (and the code too for uncommitted
     input). Build the PR body from the repository's PR template if it has one;
-    otherwise use `openspec/schemas/openspec-slim/templates/pr-body.md`
+    otherwise use `openspec/schemas/takt-slim/templates/pr-body.md`
     (Summary, Source, Verify). Fill Source and Verify from verify.md and Summary
     from the verification and delta specs.
 
@@ -162,8 +162,8 @@ apply:
     with `gh pr edit` instead of creating a new one. Push the branch, then
     create or edit the PR.
 
-    When run by `/sdd:slim-change`, stop here and tell the user the next step is
-    `/sdd:archive`.
+    When run by `/takt:slim-change`, stop here and tell the user the next step is
+    `/takt:archive`.
 
     ### 2. Archive gate
 

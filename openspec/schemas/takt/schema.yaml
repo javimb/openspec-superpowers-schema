@@ -1,4 +1,4 @@
-name: openspec-superpowers
+name: takt
 version: 1
 description: >
   Spec-driven workflow integrated with Superpowers skills.
@@ -207,7 +207,7 @@ artifacts:
 
       6. **Front-door routing leak detector** (warning, non-blocking):
 
-         For projects using openspec-superpowers schema, design output should never land in `docs/superpowers/specs/` — the brainstorm artifact's output redirection (see this schema's brainstorm.instruction) routes it to `openspec/changes/<name>/brainstorm.md`.
+         For projects using takt schema, design output should never land in `docs/superpowers/specs/` — the brainstorm artifact's output redirection (see this schema's brainstorm.instruction) routes it to `openspec/changes/<name>/brainstorm.md`.
          
          Run: `ls docs/superpowers/specs/*.md 2>/dev/null`
 
@@ -284,7 +284,7 @@ artifacts:
              - `→ **Promote to** <destination>` (AGENTS.md / config / skill / schema / memory / one-off)
              - Two body lines aligned with the feedback memory schema: `> **Why**: <reason>` and `> **How to apply**: <trigger condition>`
 
-             The retrospective only records the candidates generated in this cycle with their origin context. It does NOT own resolution status. Apply step 5 (Queue learnings) appends or merges each candidate into `openspec/learnings.md` and marks the §6 entry as queued with its inbox entry anchor (`📥 queued → [\`openspec/learnings.md#<slug>\`](../../learnings.md#<slug>)`). `openspec/learnings.md` is the single source of truth for candidate lifecycle (`pending` / `promoted` / `declined`), recurrence dedupe, and later triage via `/sdd:learnings`. There is no deferred carry-forward mechanism — pending entries persist in the inbox until triaged.
+             The retrospective only records the candidates generated in this cycle with their origin context. It does NOT own resolution status. Apply step 5 (Queue learnings) appends or merges each candidate into `openspec/learnings.md` and marks the §6 entry as queued with its inbox entry anchor (`📥 queued → [\`openspec/learnings.md#<slug>\`](../../learnings.md#<slug>)`). `openspec/learnings.md` is the single source of truth for candidate lifecycle (`pending` / `promoted` / `declined`), recurrence dedupe, and later triage via `/takt:learnings`. There is no deferred carry-forward mechanism — pending entries persist in the inbox until triaged.
 
          **Skipped-skill rules for §4**:
 
@@ -386,25 +386,25 @@ apply:
 
        Why now, not after PR: retrospective is part of this cycle's deliverables and should land in the same PR. Writing it after PR merge produces a separate trailing commit and loses the hot context (running tests, fresh fix memory).
 
-    5. **Queue learnings (non-interactive)**: After retrospective.md is written and BEFORE creating the PR, enqueue every §6 "Promote candidates → long-term learning" candidate into `openspec/learnings.md` so the inbox update is part of the PR diff. Do NOT ask the user anything and do NOT walk candidates one by one — there is no promote-review gate, and triage happens later on demand via `/sdd:learnings`.
+    5. **Queue learnings (non-interactive)**: After retrospective.md is written and BEFORE creating the PR, enqueue every §6 "Promote candidates → long-term learning" candidate into `openspec/learnings.md` so the inbox update is part of the PR diff. Do NOT ask the user anything and do NOT walk candidates one by one — there is no promote-review gate, and triage happens later on demand via `/takt:learnings`.
 
-       - If `openspec/learnings.md` does not exist, create it from `openspec/schemas/openspec-superpowers/templates/learnings.md` (sections `## Pending` and `## Resolved`).
+       - If `openspec/learnings.md` does not exist, create it from `openspec/schemas/takt/templates/learnings.md` (sections `## Pending` and `## Resolved`).
        - For each §6 candidate, derive a stable kebab-case slug for the rule (the slug is both the entry ID and its `<a id="<slug>"></a>` anchor; suffix `-2`, `-3`, … on collision within an open entry).
        - **Recurrence dedupe**: if an equivalent rule already exists under `## Pending`, merge instead of duplicating — append the new origin/evidence to `Origins` and increment `Occurrences`. Never merge into a `## Resolved` entry; resolved entries are history, so a later recurrence opens a new pending entry.
        - Otherwise add a new entry under `## Pending`: slug anchor, heading `### <slug> — <short rule>`, `Status: pending`, severity (🔴/🟡/📌), destination (AGENTS.md / config / skill / schema / memory / one-off), `Origins` (change name, archived retrospective link, commit/PR), `Occurrences: 1`, and the `> **Why**` / `> **How to apply**` lines.
        - Mark each §6 candidate in retrospective.md as queued and link its inbox entry anchor: `📥 queued → [\`openspec/learnings.md#<slug>\`](../../learnings.md#<slug>)`. Keep the candidate's title, destination, and Why/How intact.
        - If §6 is `(none)`, make no inbox change.
 
-       This step never blocks archive. It applies identically to regular `/sdd:*` changes and `/sdd:batch` changes — batch mode also queues candidates, never auto-declines them.
+       This step never blocks archive. It applies identically to regular `/takt:*` changes and `/takt:batch` changes — batch mode also queues candidates, never auto-declines them.
 
     6. **Completion (create a PR)**: After verification, retrospective, and queue learnings are all done, use the Skill tool to invoke **superpowers:finishing-a-development-branch**. The branch's PR diff MUST contain the complete change cycle, including the generated artifacts and the `openspec/learnings.md` update. If it doesn't (e.g., because retrospective, verification, or queue learnings was skipped), STOP and complete those first. This is the canonical opening sequence for the PR — do NOT reorder.
 
-       PR body — before invoking finishing-a-development-branch, fill the PR body from the change's artifacts following `openspec/schemas/openspec-superpowers/templates/pr-body.md`: Summary from proposal.md's Why; Review risk tier from the highest matched changed file or kind of change (or overridden by a `Review risk (high|medium|low):` guidance entry); Look closely from design.md's Decisions and Risks; Safe to skim, Open decisions, and Review checklist as described there. A repository's own PR template (e.g. `.github/pull_request_template.md`) wins over `pr-body.md`, because finishing-a-development-branch follows it.
+       PR body — before invoking finishing-a-development-branch, fill the PR body from the change's artifacts following `openspec/schemas/takt/templates/pr-body.md`: Summary from proposal.md's Why; Review risk tier from the highest matched changed file or kind of change (or overridden by a `Review risk (high|medium|low):` guidance entry); Look closely from design.md's Decisions and Risks; Safe to skim, Open decisions, and Review checklist as described there. A repository's own PR template (e.g. `.github/pull_request_template.md`) wins over `pr-body.md`, because finishing-a-development-branch follows it.
 
     7. **Archive (sync spec delta + move folder)**: After PR has been created, ask the user to archive the change. Run `openspec archive -y` (or invoke `/opsx:archive`). This:
        - syncs delta specs from `openspec/changes/<name>/specs/` into `openspec/specs/<capability>/spec.md`
        - moves the change folder to `openspec/changes/archive/YYYY-MM-DD-<name>/`
 
-       Pending entries in `openspec/learnings.md` never block archive — triage is separate and on-demand via `/sdd:learnings`. Then, commit the changes and push them. The PR diff after archive contains the COMPLETE cycle state: all 7 artifacts done, spec synced into main specs, change under archive/.
+       Pending entries in `openspec/learnings.md` never block archive — triage is separate and on-demand via `/takt:learnings`. Then, commit the changes and push them. The PR diff after archive contains the COMPLETE cycle state: all 7 artifacts done, spec synced into main specs, change under archive/.
 
-    **Autonomous mode (`/sdd:batch`) overrides**: When this apply instruction is run by the `sdd-batch` skill, only the interactive steps it lists are overridden: step 7 archive runs automatically after PR creation instead of asking the user, and PRs are created only (never merged) with the base branch fixed by the batch manifest's stacking chain. Queueing learnings, the retrospective, verify, and subagent-driven development work identically. Interactive questions in any schema phase are resolved by the batch agent itself and recorded in the batch ledger (`openspec/batches/YYYY-MM-DD-<slug>.md`, archived under `openspec/batches/archive/` when the run finishes).
+    **Autonomous mode (`/takt:batch`) overrides**: When this apply instruction is run by the `takt-batch` skill, only the interactive steps it lists are overridden: step 7 archive runs automatically after PR creation instead of asking the user, and PRs are created only (never merged) with the base branch fixed by the batch manifest's stacking chain. Queueing learnings, the retrospective, verify, and subagent-driven development work identically. Interactive questions in any schema phase are resolved by the batch agent itself and recorded in the batch ledger (`openspec/batches/YYYY-MM-DD-<slug>.md`, archived under `openspec/batches/archive/` when the run finishes).

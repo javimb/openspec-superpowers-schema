@@ -1,9 +1,9 @@
 ---
-name: sdd-learnings
+name: takt-learnings
 description: Triage pending retrospective promote candidates from openspec/learnings.md by promoting, declining, or keeping them pending.
 ---
 
-# sdd-learnings
+# takt-learnings
 
 Triage the project's learnings inbox, `openspec/learnings.md`. Review is always user-driven: never promote or decline a candidate without an explicit user choice.
 
@@ -28,7 +28,7 @@ Triage the project's learnings inbox, `openspec/learnings.md`. Review is always 
    - **AGENTS.md** → add the guidance to the project's `AGENTS.md` (the file or section named in the entry's destination/How).
    - **config** → add a team rule to `operations.apply.guidance` in `openspec/config.yaml`.
    - **skill** → create or update the relevant skill.
-   - **schema** → edit this schema (`openspec/schemas/openspec-superpowers/schema.yaml` or its templates).
+   - **schema** → edit this schema (`openspec/schemas/takt/schema.yaml` or its templates).
    - **memory** → write a memory file following the memory schema (Why / How to apply map to the feedback memory body). Memory is per-user and outside the repo.
    - **one-off** → close with no durable edit.
    Then mark the entry `promoted` (see step 7).
@@ -52,4 +52,4 @@ Triage the project's learnings inbox, `openspec/learnings.md`. Review is always 
 - Works with zero or many active changes; it never requires a change name.
 - No automatic promotion or auto-triage.
 - Never delete resolved entries — `## Resolved` is the history.
-- Pending entries do not block any other `/sdd:*` flow.
+- Pending entries do not block any other `/takt:*` flow.
