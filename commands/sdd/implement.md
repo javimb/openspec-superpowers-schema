@@ -11,7 +11,9 @@ Implement an OpenSpec change using the openspec-superpowers schema.
 - more than one → ask which change to implement;
 - exactly one → use it.
 
-**Guard before implementing.** Run `openspec instructions apply --change <name> --json` and read `state` and `missingArtifacts`. `state` is `"blocked"`, `"ready"`, or `"all_done"`:
+**Guard before implementing.** Run `openspec instructions apply --change <name> --json` and read `schemaName`, `state` and `missingArtifacts`. If `schemaName` is `openspec-slim`, STOP and point the user at `/sdd:slim-change`; the slim schema is never implemented through this command.
+
+`state` is `"blocked"`, `"ready"`, or `"all_done"`:
 
 - `"all_done"` → STOP: apply is already complete. Point the user at `/sdd:archive`.
 - `"blocked"` with non-empty `missingArtifacts` → STOP and report exactly which artifacts are missing, pointing at `/sdd:specs` (for specs/plan) or `/sdd:new-change` (for brainstorm/design/proposal) as appropriate.

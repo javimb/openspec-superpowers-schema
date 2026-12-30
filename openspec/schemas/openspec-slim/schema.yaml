@@ -1,0 +1,191 @@
+name: openspec-slim
+version: 1
+description: >
+  Spec-first workflow for backfills and hotfixes written outside the full
+  OpenSpec lifecycle.
+
+  Starts from code that already exists and produces only spec deltas, a
+  verification of them, a specs PR, and an archive. Invokes no Superpowers
+  skills and never prompts for, plans, tests, or reviews code.
+
+  Workflow: input → specs (optional) → verify → specs PR → archive
+
+artifacts:
+  - id: specs
+    generates: "specs/**/*.md"
+    description: Optional delta specs written from code that already exists
+    template: spec.md
+    instruction: |
+      This artifact is optional: create only when the code changes behavior
+      that existing specs do not describe. Writing no deltas is a valid
+      outcome. A hotfix that keeps every requirement true has none, and verify
+      confirms that.
+
+      Start from code that already exists. The input is one of:
+      - `uncommitted` (the default when no input is given): inspect the working
+        tree, including untracked files. Read `git status --short`,
+        `git diff HEAD` for tracked changes, and read every untracked file.
+        Removed lines in the diff are evidence.
+      - `commit <sha>`: resolve the full SHA with `git rev-parse <sha>` and read
+        the commit with `git show <full-sha>`. Pin the full SHA because HEAD
+        moves and the archive gate checks it later. Removed lines are evidence.
+      - a PR URL: read the diff with `gh pr diff <pr-url>`. Removed lines are
+        evidence.
+      - `path <path>`: read the path from the default branch, for a backfill.
+        Resolve the default branch from `origin/HEAD` and read the content from
+        `origin/<default>` (for example `git show origin/<default>:<path>`; use
+        `git ls-tree`/`git show` for a directory).
+
+      Evidence is what the code does, removed lines included. PR titles, commit
+      messages and docstrings are not evidence.
+
+      Find affected capabilities by searching `openspec/specs/*/spec.md` and
+      reading the matching specs in full. For each behavior the code exercises:
+      - A requirement whose text describes the old behavior is MODIFIED.
+      - New behavior is ADDED, under an existing capability when one fits.
+      - Create a new capability only when no existing capability fits.
+
+      Deltas use the main schema's delta rules, including the `## Purpose` rule
+      for new capabilities:
+      - New capabilities: add `## Purpose` before `## ADDED Requirements`, one
+        or two sentences (50+ characters minimum) on what the capability
+        delivers and why it matters.
+      - Modified capabilities: OMIT `## Purpose`; archive keeps the main spec's
+        existing Purpose.
+      - Delta operations are `## ADDED Requirements`, `## MODIFIED
+        Requirements`, `## REMOVED Requirements` and `## RENAMED Requirements`.
+      - Each requirement is `### Requirement: <name>` and uses SHALL/MUST.
+      - Each requirement has at least one `#### Scenario: <name>` using
+        WHEN/THEN; scenarios use exactly four hashtags.
+      - MODIFIED must copy the entire existing requirement block (from
+        `### Requirement:` through all scenarios) under the exact same
+        normalized header, then edit it to reflect the new behavior. Never use
+        MODIFIED with partial content.
+      - REMOVED must include **Reason** and **Migration**; RENAMED uses
+        FROM:/TO: with code-fence headers.
+
+      Write one delta file per affected capability at
+      `specs/<capability>/spec.md` under the change directory, following the
+      template. If no requirement changes, write no delta files and state that
+      no deltas are needed.
+    requires: []
+
+  - id: verify
+    generates: verify.md
+    description: Verification of the spec deltas against the existing code
+    template: verify.md
+    instruction: |
+      Produce verify.md using the template. The result goes into the specs PR
+      body. This schema never prompts for, plans, tests or reviews code; verify
+      the specs against the code that already exists.
+
+      1. **Source**: record the input from the request/verify invocation:
+         `uncommitted`, `commit <full-sha>` (pinned to the full SHA with
+         `git rev-parse`), `<pr-url>`, or `path <path>`. Add a
+         `**Code PR:** <ref>` line when a PR carries the code (for a PR URL
+         input, that PR; for a commit or code on a branch, the PR that carries
+         that code). Put these lines under `## 1. Source`, using exactly the
+         labels `**Input:**` and `**Code PR:**`. `/sdd:archive`'s Archive gate
+         reads only this section, so keep it machine-readable.
+
+      2. **Delta Evidence**: for every requirement in the delta specs, cite a
+         `path:line` in the code that confirms it. A requirement the code only
+         partly confirms becomes a caveat, never a silent drop. If there are no
+         deltas, record `N/A — no deltas`.
+
+      3. **Contradictions**: check every existing requirement in
+         `openspec/specs/*/spec.md` that the code exercises. A requirement the
+         code now contradicts that no delta addresses is a contradiction; any
+         one is a FAIL. Surface each contradiction to the person and let them
+         decide which side is wrong:
+         - The spec is out of date: re-run the `specs` artifact, then re-run
+           this verification.
+         - The code is the bug: mark the Overall Decision FAIL and record
+           `Code is the bug`. There is no PR and no archive, and the change
+           folder can be deleted.
+
+      4. **In-flight Conflicts**: find other open changes — local or on
+         unmerged remote branches — that have a delta under the same
+         capabilities. For local changes inspect `openspec/changes/*/specs/`
+         (excluding this change). For remote branches, inspect unmerged
+         branches such as those from `git branch -r --no-merged
+         origin/<default>` and look for `openspec/changes/*/specs/<capability>/spec.md`
+         in their trees. Record conflicts as warnings, not failures.
+
+      5. **Validation**: if delta files exist, run `openspec validate <change>`
+         and record the result. If validation fails, fix the deltas and re-run
+         verify; a remaining validation failure is a FAIL. If there are no
+         deltas, skip validation and record that it was skipped because there
+         are no deltas.
+
+      6. **Overall Decision**: mark exactly one in verify.md:
+         - `✅ PASS` — no contradictions, no unresolved failures.
+         - `⚠️ PASS WITH WARNINGS` — passes, with caveats or in-flight
+           conflicts listed in the report.
+         - `❌ FAIL` — a contradiction with no accepted delta, `Code is the
+           bug`, or a validation failure.
+    requires: []
+
+apply:
+  requires: [verify]
+  tracks: null
+  instruction: |
+    This schema has no tasks and invokes no Superpowers skills. Never prompt
+    for, plan, test or review the code. There are three named steps: Specs PR,
+    Archive gate and Archive. `/sdd:slim-change` performs step 1 and stops;
+    `/sdd:archive` performs steps 2 and 3 and can run them standalone.
+
+    ### 1. Specs PR
+
+    Guard: if verify.md's Overall Decision is FAIL, STOP. There is no PR and no
+    archive; the change folder can be deleted.
+
+    Determine the input from verify.md's Source (default `uncommitted`) and the
+    default branch from `origin/HEAD` (fall back to `main` if needed).
+
+    - Uncommitted input stays on the current branch, so the code and the specs
+      share one PR. If the current branch IS the default branch, first switch
+      to a new `slim/<change>` branch (`git switch -c slim/<change>`).
+    - Any other input (a commit, a PR URL, or a path) branches `slim/<change>`
+      from `origin/<default>` with `--no-track` (`git fetch origin` then `git
+      switch --no-track -c slim/<change> origin/<default>`; on a re-run switch
+      to the existing branch instead of creating it).
+
+    Commit the change artifacts on that branch (and the code too for uncommitted
+    input). Build the PR body from the repository's PR template if it has one;
+    otherwise use `openspec/schemas/openspec-slim/templates/pr-body.md`
+    (Summary, Source, Verify). Fill Source and Verify from verify.md and Summary
+    from the verification and delta specs.
+
+    Show the body to the person and wait for approval BEFORE `git push` and
+    `gh pr create`. When a PR is already open for this branch, update its body
+    with `gh pr edit` instead of creating a new one. Push the branch, then
+    create or edit the PR.
+
+    When run by `/sdd:slim-change`, stop here and tell the user the next step is
+    `/sdd:archive`.
+
+    ### 2. Archive gate
+
+    Read ONLY the `## 1. Source` section of verify.md. Do not inspect the code
+    or any other verify section.
+
+    - If Source has a `**Code PR:**` line, resolve that PR and check its state
+      with `gh pr view <ref> --json state`. If the state is not `MERGED`, STOP.
+    - Otherwise, if the Source input is `commit <full-sha>`, check whether the
+      commit is on the default branch (`git fetch origin`, then `git
+      merge-base --is-ancestor <full-sha> origin/<default>`). If it is not on
+      the default branch, STOP — no PR and no archive, so the specs never
+      describe code that isn't live.
+    - Otherwise pass: uncommitted, a PR URL with its merged Code PR, a `path`
+      read from the default branch, or a commit already on the default branch.
+
+    ### 3. Archive
+
+    On the specs PR's branch:
+    1. Run `openspec archive <change> -y`.
+    2. Commit the archive result (the synced `openspec/specs/` changes and the
+       moved `openspec/changes/archive/` folder) and push the branch.
+    3. If a PR is open for this branch, ask the person about merging it — never
+       merge without their answer. If there is no PR, merge the branch locally
+       into the default branch.

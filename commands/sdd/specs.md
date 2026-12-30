@@ -11,7 +11,9 @@ Produce the specs and plan artifacts for an OpenSpec change using the openspec-s
 - more than one → ask which change to advance;
 - exactly one → use it.
 
-**Guard the step.** Run `openspec status --change <name> --json` and read the `artifacts` array. If `specs` or `plan` has `status: "blocked"` and its `missingDeps` names `design` or `proposal`, STOP and tell the user to run the owning command `/sdd:new-change` first — the brainstorm/design/proposal artifacts are not done yet.
+**Guard the schema and step.** Run `openspec status --change <name> --json` and read `schemaName` and the `artifacts` array. If `schemaName` is `openspec-slim`, STOP and point the user at `/sdd:slim-change`; the slim schema does not use this command's specs and plan artifacts.
+
+If `specs` or `plan` has `status: "blocked"` and its `missingDeps` names `design` or `proposal`, STOP and tell the user to run the owning command `/sdd:new-change` first — the brainstorm/design/proposal artifacts are not done yet.
 
 **Write the artifacts.** Otherwise run, in order:
 
