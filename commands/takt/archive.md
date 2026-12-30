@@ -13,7 +13,7 @@ Archive a completed OpenSpec change using the change's schema.
 
 **Read the schema and artifacts.** Run `openspec status --change <name> --json` and read `schemaName` and the `artifacts` array.
 
-**Guard 1 — verification.** Confirm `openspec/changes/<name>/verify.md` exists and that its Overall Decision is not `- [x] ❌ FAIL`. If it is missing or FAIL, STOP and point the user at `/takt:slim-change` for an `takt-slim` change, otherwise at `/takt:implement` (which produces verify.md).
+**Guard 1 — verification.** Confirm `openspec/changes/<name>/verify.md` exists and that its Overall Decision is not `- [x] ❌ FAIL`. If it is missing or FAIL, STOP and point the user at `/takt:slim-change` for a `takt-slim` change, otherwise at `/takt:implement` (which produces verify.md).
 
 **Guard 2 — retrospective (only when the schema has that artifact).** If the schema's `artifacts` include `retrospective`, confirm `openspec/changes/<name>/retrospective.md` exists. If missing, STOP and point the user at `/takt:implement`. A schema without a `retrospective` artifact (such as `takt-slim`) skips this guard.
 
