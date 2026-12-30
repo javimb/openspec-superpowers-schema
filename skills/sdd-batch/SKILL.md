@@ -41,9 +41,16 @@ If the source cannot be fetched or parsed at all, report the blocker clearly and
 
 ## 2. Batch ledger
 
-Track the run in `openspec/batches/<slug>.md` (tracked; created on the first change branch). Commit and update it cumulatively on each stacked branch so every PR shows the growing manifest, decisions, and status, and chain-merge order stays conflict-free.
+Track the run in `openspec/batches/<slug>.md`, created from `openspec/schemas/openspec-superpowers/templates/batch.md` on the first change branch before implementing change 1 (fill in Source and Manifest first). Commit and update it cumulatively on each stacked branch so every PR shows the growing manifest, decisions, and status, and chain-merge order stays conflict-free.
 
-Required sections:
+**Lifecycle:**
+
+- **Created** on the first change branch from the template.
+- **Updated cumulatively** on every subsequent stacked branch (manifest status/PR, decisions, write-backs, blockers, final summary).
+- **Retained as tracked history** after the batch completes: do not move, archive, or delete the ledger when changes are archived or PRs merge.
+- **Never overwrite a previous run**: if `openspec/batches/<slug>.md` already exists on the base branch from an earlier batch, suffix the slug (`<slug>-2`, `<slug>-3`, …) and leave the old ledger untouched.
+
+Required sections (see the template):
 
 1. **Source** — source reference/type, slug, adapter used, retrieval timestamp.
 2. **Manifest** — table of `name`, `source ref`, `depends-on`, `base branch`, `status`, `PR`.
@@ -56,7 +63,7 @@ Required sections:
 
 For each manifest item, run the openspec-superpowers schema phases end to end. Use `openspec instructions <artifact> --change <name>` and the apply instruction; do not re-encode or skip their procedures. The batch overrides only the interactive steps below.
 
-1. **Plan phases**: start the change's branch from its manifest base branch first (default branch for the first change, predecessor branch for later changes) so every artifact, the batch ledger, and source updates land on that branch. Scaffold the change (`openspec new change <name>` using the project's openspec-superpowers schema) and run **brainstorm → design → proposal → specs → plan** in order. When an instruction asks the user clarifying questions or approval, decide autonomously, record the decision (rationale, alternatives, impact, risk flag) in the ledger, and continue. Follow output redirection into `openspec/changes/<name>/`. Commit the plan-phase artifacts on the change branch before apply.
+1. **Plan phases**: start the change's branch from its manifest base branch first (default branch for the first change, predecessor branch for later changes) so every artifact, the batch ledger, and source updates land on that branch. On the first change branch, create `openspec/batches/<slug>.md` from `openspec/schemas/openspec-superpowers/templates/batch.md` (if it does not already exist for this run) and update the Manifest before implementing. Scaffold the change (`openspec new change <name>` using the project's openspec-superpowers schema) and run **brainstorm → design → proposal → specs → plan** in order. When an instruction asks the user clarifying questions or approval, decide autonomously, record the decision (rationale, alternatives, impact, risk flag) in the ledger, and continue. Follow output redirection into `openspec/changes/<name>/`. Commit the plan-phase artifacts on the change branch before apply.
 2. **Apply**: execute on that change branch via git worktree + subagent-driven development per the apply instruction (`superpowers:using-git-worktrees`, `subagent-driven-development`, transitive TDD and code review). Record deferred minors, scope interpretations, review findings, and fix choices in the ledger.
 3. **Verify → retrospective → queue learnings**: produce `verify.md` and `retrospective.md` per the schema. Apply step 5 queues every §6 promote candidate into `openspec/learnings.md` and marks the retrospective §6 entries as queued — **never auto-decline candidates for lack of a prompt**. List the queued entry IDs (and any dedupe merges) in the ledger and final report. Fix blocking verify findings and re-verify before proceeding.
 4. **PR**: create the PR only (never merge), with its base branch set by the manifest stacking chain and body filled per the PR body template. Include high-impact or scope-changing decisions in the PR's review/decision section so reviewers can spot-check them.
