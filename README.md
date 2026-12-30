@@ -18,7 +18,7 @@ This schema mitigates those issues by orchestrating the explicit calls of Superp
 
 Editing the `opsx` skill files directly is invasive and fragile because skills are overwritten on OpenSpec upgrades.
 
-A custom schema uses OpenSpec's **native project-level schema mechanism**: the CLI validates structure, `openspec schemas` lists it automatically, each change picks its schema independently (`--schema spec-driven` or `--schema openspec-superpowers`), and no existing SKILL.md or command file is modified.
+A custom schema uses OpenSpec's **native project-level schema mechanism**: the CLI validates structure, `openspec schemas` lists it automatically, each change picks its schema independently (`--schema spec-driven`, `--schema openspec-superpowers` or `--schema openspec-slim`), and no existing SKILL.md or command file is modified.
 
 ## Installation
 
@@ -36,16 +36,16 @@ Install the openspec-superpowers schema for OpenSpec into this project:
 1. Verify that the project has an `openspec/` directory (if missing, ask me to configure OpenSpec in this project  with `openspec init` and to enable all commands with `openspec config profile`).
 2. Verify that the following Superpowers skills are available: brainstorming, writing-plans, using-git-worktrees, subagent-driven-development, finishing-a-development-branch.
 3. Clone https://github.com/javimb/openspec-superpowers-schema to a temp directory.
-4. Copy the `openspec/schemas/openspec-superpowers/` from the cloned repository to `openspec/schemas/openspec-superpowers/` in the current project.
+4. Copy both `openspec/schemas/openspec-superpowers/` and `openspec/schemas/openspec-slim/` from the cloned repository to `openspec/schemas/openspec-superpowers/` and `openspec/schemas/openspec-slim/` in the current project.
 5. Copy the `/sdd:*` slash commands and the `sdd-explain`, `sdd-learnings`, and `sdd-batch` skills, auto-detecting the harness:
    a. Detect the harness from existing project dot-dirs and config (`.claude/`, `.opencode/`, `opencode.json` / `opencode.jsonc`, `CLAUDE.md`, `AGENTS.md`, `.agents/`, `.codex/`, `.cursor/`, `.gemini/`, `.antigravity/`, `.pi/`, `.copilot/`) and from binaries on `PATH` (`claude`, `opencode`, `codex`, `gemini`, `agy`, `pi`, `cursor`).
    b. Copy from the cloned repo:
       - `commands/sdd/` → the harness's commands dir: Claude Code → `.claude/commands/sdd/`, OpenCode → `.opencode/commands/sdd/`.
       - `skills/sdd-explain/`, `skills/sdd-learnings/`, and `skills/sdd-batch/` → the harness's skills dir: Claude Code → `.claude/skills/<skill>/`, OpenCode → `.opencode/skills/<skill>/` (or `.agents/skills/<skill>/`), `.agents/`-aware harnesses (Codex, Cursor, Gemini) → `.agents/skills/<skill>/`.
    c. If exactly one harness is detected, copy there. If several are detected, copy to all of them and list which. If none is detected or it is ambiguous, ask me which harness to target. Harnesses without native slash commands (Codex, Pi) get the skills only.
-6. Run `openspec schema validate openspec-superpowers` to verify.
-7. Run `openspec schemas` and confirm `openspec-superpowers` is listed.
-8. Edit `openspec/config.yaml` to use `schema: openspec-superpowers`
+6. Run `openspec schema validate openspec-superpowers` and `openspec schema validate openspec-slim` to verify.
+7. Run `openspec schemas` and confirm both `openspec-superpowers` and `openspec-slim` are listed.
+8. Edit `openspec/config.yaml` to use `schema: openspec-superpowers` (the main schema; slim changes opt in with `openspec new change <name> --schema openspec-slim`).
 9. If AGENTS.md (or equivalent) exists, append `openspec/schemas/openspec-superpowers/templates/AGENTS.fragment.md` as a new section. Otherwise, ask me to create it based on the fragment.
 10. Merge `openspec/schemas/openspec-superpowers/templates/gitattributes.fragment` into the project's root `.gitattributes`: if the file is missing, create it with the fragment's content; otherwise append the fragment's lines (merging any existing section for the same paths).
 11. Clean up the temp directory.
@@ -62,9 +62,9 @@ Upgrade the openspec-superpowers schema for OpenSpec in this project:
 1. Verify `openspec/schemas/openspec-superpowers/` already exists (this is an upgrade, not fresh install). If missing, abort and tell me to use the install instructions instead.
 2. Verify that the following Superpowers skills are available: brainstorming, writing-plans, using-git-worktrees, subagent-driven-development, finishing-a-development-branch.
 3. Clone https://github.com/javimb/openspec-superpowers-schema to a temp directory.
-4. Show me the diff between `openspec/schemas/openspec-superpowers/` from this project and `openspec/schemas/openspec-superpowers/` from the cloned repository. Wait for my ack before overwriting.
-5. After my ack, overwrite `openspec/schemas/openspec-superpowers/` in this project with `openspec/schemas/openspec-superpowers/` from the cloned repository.
-6. Run `openspec schema validate openspec-superpowers` to verify.
+4. Show me the diff between `openspec/schemas/openspec-superpowers/` and `openspec/schemas/openspec-slim/` from this project and the same directories from the cloned repository (note if `openspec-slim/` is missing in this project and will be added). Wait for my ack before overwriting.
+5. After my ack, overwrite `openspec/schemas/openspec-superpowers/` and `openspec/schemas/openspec-slim/` in this project with the same directories from the cloned repository.
+6. Run `openspec schema validate openspec-superpowers` and `openspec schema validate openspec-slim` to verify.
 7. If AGENTS.md (or equivalent) contains a workflow-routing section referencing openspec-superpowers, show me the diff between that section and the content of `openspec/schemas/openspec-superpowers/templates/AGENTS.fragment.md` from the cloned repo and follow the same ack pattern from steps 4 and 5. Otherwise, append the fragment as a new section.
 8. If the project's root `.gitattributes` exists, show me the diff between its openspec section (if any) and `openspec/schemas/openspec-superpowers/templates/gitattributes.fragment` from the cloned repo, and follow the same ack pattern from steps 4 and 5. If the file is missing, create it with the fragment's content.
 9. Re-copy the `/sdd:*` slash commands and the `sdd-explain`, `sdd-learnings`, and `sdd-batch` skills from the cloned repo, re-detecting the harness as in the install instructions (existing `.claude/`, `.opencode/`, etc.): overwrite `commands/sdd/` into the harness's commands dir and `skills/sdd-explain/`, `skills/sdd-learnings/`, and `skills/sdd-batch/` into the harness's skills dir. If the harness is ambiguous, ask me.
@@ -87,11 +87,12 @@ The `/sdd:*` commands walk a change through the schema's phases. Each resolves t
 | `/sdd:new-change` | brainstorm · design · proposal | Scaffolds the change and runs the first three artifacts |
 | `/sdd:specs` | specs · plan | Writes the specs and the TDD micro-task plan |
 | `/sdd:implement` | apply | Implements via worktree + subagent-driven development, then verify + retrospective + queue learnings + PR |
+| `/sdd:slim-change [change-name] [input]` | specs · verify · specs PR (`openspec-slim`) | Records spec deltas from code that already exists, verifies them, and opens the specs PR |
 | `/sdd:status` | — (read-only) | Prints one line mapping artifacts to phases, plus the next command |
 | `/sdd:explain` | — (read-only) | Renders design.md or plan.md to a quick HTML page |
 | `/sdd:learnings` | learnings (on demand) | Triages pending promote candidates in `openspec/learnings.md` (promote / decline / keep pending) |
 | `/sdd:batch <source>` | batch (orchestration) | Autonomously runs a source of changes end to end with stacked PRs and a decision ledger |
-| `/sdd:archive` | archive | Syncs specs, archives, merges (pending learnings never block archive) |
+| `/sdd:archive` | archive | Syncs specs, archives, merges (pending learnings never block archive); runs a schema's Archive gate when it has one |
 
 #### Step-by-step flow (recommended)
 
@@ -103,6 +104,18 @@ The `/sdd:*` commands walk a change through the schema's phases. Each resolves t
 ```
 
 `/sdd:status` and `/sdd:explain` are read-only helpers available at any point.
+
+#### Slim changes (backfills and hotfixes)
+
+`openspec-slim` is installed next to `openspec-superpowers`. `openspec/config.yaml` keeps naming the main schema; a slim change opts in explicitly:
+
+```bash
+openspec new change <name> --schema openspec-slim
+/sdd:slim-change <name> uncommitted          # or: commit <sha> | <pr-url> | path <path>
+/sdd:archive <name>
+```
+
+It starts from code that already exists and produces only spec deltas, a verification (`verify.md`), a specs PR, and an archive. It invokes no Superpowers skills and never prompts for, plans, tests or reviews code. Writing no deltas is valid when the code keeps every existing requirement true. `/sdd:archive` runs slim's Archive gate (a `**Code PR:**` must be merged; a commit not on the default branch with no Code PR stops) before archiving. `/sdd:status` renders slim's two phases (`slim-change · archive`), and the main-flow commands STOP on a slim change and point at `/sdd:slim-change`.
 
 #### Learnings inbox
 
