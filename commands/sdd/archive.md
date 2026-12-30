@@ -1,5 +1,5 @@
 ---
-description: Archive a completed change: promote learnings, sync specs, and merge.
+description: Archive a completed change: sync specs and merge.
 argument-hint: <change-name>
 ---
 
@@ -15,6 +15,6 @@ Archive a completed OpenSpec change using the openspec-superpowers schema.
 
 **Guard 2 — retrospective.** Confirm `openspec/changes/<name>/retrospective.md` exists. If missing, STOP and point the user at `/sdd:implement`.
 
-**Promote learnings.** If the retrospective's `§6 Promote candidates → long-term learning` section contains any candidate with **no resolution at all** (neither a `✅ applied` / `❌ declined` checkmark nor a `⏸ deferred` marker), run that step now for those unresolved candidates. A candidate already marked `⏸ deferred` is settled — it carries forward to the next cycle and must NOT be re-walked here. Read the procedure from `schema.yaml`'s `apply.instruction` step 6 ("Promote learnings") and follow it — do not re-encode it here, because `openspec instructions apply` returns only a generic message once every task is already checked.
+**Pending learnings do not block archive.** Candidates queued in `openspec/learnings.md` are triaged later on demand with `/sdd:learnings`; archive never asks about them or waits for them.
 
 **Archive.** Run `openspec archive <name> -y`, then follow `schema.yaml`'s archive step for the commit, push, and merge.

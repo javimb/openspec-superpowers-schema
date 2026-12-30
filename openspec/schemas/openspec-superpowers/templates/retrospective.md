@@ -84,40 +84,35 @@ Commit chain (chronological):
 ## 6. Promote candidates → long-term learning
 
 > **Filter first**: list only candidates that would have prevented a §2 Miss **or** changed a decision in this cycle **and** are likely to recur, ranked by impact. `(none)` is a valid answer — an empty section is fine when nothing cleared the bar.
+>
+> The retrospective only records the candidates generated in this cycle. Resolution status lives in `openspec/learnings.md`, the canonical inbox; apply step 5 queues each candidate there and marks its line as queued.
 
-Each candidate is one `- [ ]` checklist line, prefixed with its status:
+Each candidate is one bullet:
 
 ```
-- [ ] <status> <severity emoji (🔴/🟡/📌)> **<short rule>** → **Promote to** <destination>
+- <status> <severity emoji (🔴/🟡/📌)> **<short rule>** → **Promote to** <destination>
 ```
 
-- Destinations: AGENTS.md / config / skill / schema / memory. (`one-off` — "no durable action" — is a valid outcome, distinct from a destination.)
+- Destinations: AGENTS.md / config / skill / schema / memory / one-off. (`one-off` — "no durable action" — is a valid outcome, distinct from a destination.)
 - `memory` is per-user and never reaches teammates — reserve it for a personal working preference.
 - Two-line body (matching the feedback memory body schema):
   - `> **Why**: <reason; often a past incident or strong preference>`
   - `> **How to apply**: <when/where this guidance kicks in>`
 
-After the promote walk (apply step 6), resolve each candidate to exactly one status — only one carries forward:
+After apply step 5 (Queue learnings), mark each candidate as queued and link its inbox entry:
 
-- `✅ applied` → check the box (`- [x]`): promotion performed; closed.
-- `❌ declined` → check the box (`- [x]`): decline is **final**; closed, never carries.
-- `⏸ deferred` → leave unchecked (`- [ ]`): the only status that carries into the next cycle's retro.
+- `📥 queued → [\`openspec/learnings.md#<slug>\`](../../learnings.md#<slug>)`
 
-> **Carry-forward mechanism**: only deferred (`- [ ]`) candidates carry. When writing the next cycle's retro, extract them with
-> `grep -A 5 '^- \[ \]' openspec/changes/archive/*/retrospective.md`, then judge each: carry forward into this cycle's §6, resolve (apply/decline) in place, or mark stale and stop tracking.
+Do **not** record `applied` / `declined` / `deferred` here — `openspec/learnings.md` owns resolution status, and `/sdd:learnings` moves resolved entries to its `## Resolved` section. Pending entries persist in the inbox until triaged; there is no per-retro carry-forward step.
 
 <!--
 Example candidates (format reference only — never fill these in as real candidates):
 
-- [x] ✅ applied 🔴 **<short rule>** → **Promote to AGENTS.md** (`<path/to/AGENTS.md>` section)
+- 📥 queued → [`openspec/learnings.md#example-rule`](../../learnings.md#example-rule) 🔴 **<short rule>** → **Promote to AGENTS.md** (`<path/to/AGENTS.md>` section)
   > **Why**: <past incident or strong preference that motivated this rule>
   > **How to apply**: <which file / cycle phase / decision moment this kicks in>
 
-- [x] ❌ declined 🟡 **<another candidate>** → **Promote to skill** (create or update a skill)
+- 📥 queued → [`openspec/learnings.md#another-rule`](../../learnings.md#another-rule) 🟡 **<another candidate>** → **Promote to skill** (create or update a skill)
   > **Why**: ...
-  > **How to apply**: ...
-
-- [ ] ⏸ deferred 📌 **<third candidate>** → **Promote to memory** (type: feedback)
-  > **Why**: <why it is not yet decided>
   > **How to apply**: ...
 -->

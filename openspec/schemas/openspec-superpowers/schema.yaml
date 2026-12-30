@@ -278,13 +278,13 @@ artifacts:
 
          §5) **Surprises** — assumptions that turned out wrong
 
-         §6) **Promote candidates → long-term learning** — use a `- [ ]` checklist (not a flat table). Filter first: list only candidates that would have prevented a §2 Miss or changed a decision in this cycle AND are likely to recur, ranked by impact. `(none)` is a valid answer. Each candidate:
+         §6) **Promote candidates → long-term learning** — use a bullet list (not a flat table). Filter first: list only candidates that would have prevented a §2 Miss or changed a decision in this cycle AND are likely to recur, ranked by impact. `(none)` is a valid answer. Each candidate:
 
              - Title with severity emoji (🔴/🟡/📌) + one-sentence learning
              - `→ **Promote to** <destination>` (AGENTS.md / config / skill / schema / memory / one-off)
              - Two body lines aligned with the feedback memory schema: `> **Why**: <reason>` and `> **How to apply**: <trigger condition>`
 
-             After the promote walk (apply step 6), each candidate resolves to a final status: `✅ applied`, `❌ declined` (decline is final), or `⏸ deferred`. Only deferred candidates carry into the next cycle's retro for re-evaluation; applied and declined candidates are closed. The checklist + Why/How body shape lets applied candidates transfer mechanically to memory without re-writing.
+             The retrospective only records the candidates generated in this cycle with their origin context. It does NOT own resolution status. Apply step 5 (Queue learnings) appends or merges each candidate into `openspec/learnings.md` and marks the §6 entry as queued with its inbox entry anchor (`📥 queued → [\`openspec/learnings.md#<slug>\`](../../learnings.md#<slug>)`). `openspec/learnings.md` is the single source of truth for candidate lifecycle (`pending` / `promoted` / `declined`), recurrence dedupe, and later triage via `/sdd:learnings`. There is no deferred carry-forward mechanism — pending entries persist in the inbox until triaged.
 
          **Skipped-skill rules for §4**:
 
@@ -386,29 +386,25 @@ apply:
 
        Why now, not after PR: retrospective is part of this cycle's deliverables and should land in the same PR. Writing it after PR merge produces a separate trailing commit and loses the hot context (running tests, fresh fix memory).
 
-    5. **Completion (create a PR)**: After verification + retrospective are both done, use the Skill tool to invoke **superpowers:finishing-a-development-branch**. The branch's PR diff MUST contain the complete change cycle, including the generated artifacts. If it doesn't (e.g., because retrospective or verification was skipped), STOP and complete those first. This is the canonical opening sequence for the PR — do NOT reorder.
+    5. **Queue learnings (non-interactive)**: After retrospective.md is written and BEFORE creating the PR, enqueue every §6 "Promote candidates → long-term learning" candidate into `openspec/learnings.md` so the inbox update is part of the PR diff. Do NOT ask the user anything and do NOT walk candidates one by one — there is no promote-review gate, and triage happens later on demand via `/sdd:learnings`.
+
+       - If `openspec/learnings.md` does not exist, create it from `openspec/schemas/openspec-superpowers/templates/learnings.md` (sections `## Pending` and `## Resolved`).
+       - For each §6 candidate, derive a stable kebab-case slug for the rule (the slug is both the entry ID and its `<a id="<slug>"></a>` anchor; suffix `-2`, `-3`, … on collision within an open entry).
+       - **Recurrence dedupe**: if an equivalent rule already exists under `## Pending`, merge instead of duplicating — append the new origin/evidence to `Origins` and increment `Occurrences`. Never merge into a `## Resolved` entry; resolved entries are history, so a later recurrence opens a new pending entry.
+       - Otherwise add a new entry under `## Pending`: slug anchor, heading `### <slug> — <short rule>`, `Status: pending`, severity (🔴/🟡/📌), destination (AGENTS.md / config / skill / schema / memory / one-off), `Origins` (change name, archived retrospective link, commit/PR), `Occurrences: 1`, and the `> **Why**` / `> **How to apply**` lines.
+       - Mark each §6 candidate in retrospective.md as queued and link its inbox entry anchor: `📥 queued → [\`openspec/learnings.md#<slug>\`](../../learnings.md#<slug>)`. Keep the candidate's title, destination, and Why/How intact.
+       - If §6 is `(none)`, make no inbox change.
+
+       This step never blocks archive. It applies identically to regular `/sdd:*` changes and `/sdd:batch` changes — batch mode also queues candidates, never auto-declines them.
+
+    6. **Completion (create a PR)**: After verification, retrospective, and queue learnings are all done, use the Skill tool to invoke **superpowers:finishing-a-development-branch**. The branch's PR diff MUST contain the complete change cycle, including the generated artifacts and the `openspec/learnings.md` update. If it doesn't (e.g., because retrospective, verification, or queue learnings was skipped), STOP and complete those first. This is the canonical opening sequence for the PR — do NOT reorder.
 
        PR body — before invoking finishing-a-development-branch, fill the PR body from the change's artifacts following `openspec/schemas/openspec-superpowers/templates/pr-body.md`: Summary from proposal.md's Why; Review risk tier from the highest matched changed file or kind of change (or overridden by a `Review risk (high|medium|low):` guidance entry); Look closely from design.md's Decisions and Risks; Safe to skim, Open decisions, and Review checklist as described there. A repository's own PR template (e.g. `.github/pull_request_template.md`) wins over `pr-body.md`, because finishing-a-development-branch follows it.
-
-    6. **Promote learnings**: After the PR is created and before archiving, walk the user through each unchecked `- [ ]` item under the retrospective's §6 "Promote candidates → long-term learning" section. For each candidate, one at a time:
-       - Present the candidate's title + one-sentence learning, its proposed destination (the `→ **Promote to**` line), and its `> **Why**` / `> **How to apply**` body lines.
-       - Ask the user whether to apply the suggestion. Do NOT apply a candidate without explicit user confirmation.
-       - If the user confirms, perform the promotion to the stated destination:
-         - **AGENTS.md** → add the guidance to AGENTS.md
-         - **config** → add a team rule that every apply subagent should receive under `operations.apply.guidance` in `openspec/config.yaml`
-         - **skill** → create or update the relevant skill
-         - **schema** → edit this schema
-         - **memory** → write a memory file following the memory schema (Why / How to apply map to the feedback memory body). Memory is per-user and never reaches teammates, so reserve it for a personal working preference.
-         - **one-off** → no durable action; acknowledge and move on
-       - Resolve every candidate to a final status and mark it in retrospective.md:
-         - `✅ applied` → promotion performed; check its `- [ ]` box
-         - `❌ declined` → decline is final; check its box — it does not carry into the next cycle's retro
-         - `⏸ deferred` → leave its box unchecked; only deferred candidates carry into the next cycle's retro
-
-       If §6 has no unchecked candidates, note that and continue. This step gates archive: the retrospective's promote candidates MUST be reviewed with the user before the change folder is moved.
 
     7. **Archive (sync spec delta + move folder)**: After PR has been created, ask the user to archive the change. Run `openspec archive -y` (or invoke `/opsx:archive`). This:
        - syncs delta specs from `openspec/changes/<name>/specs/` into `openspec/specs/<capability>/spec.md`
        - moves the change folder to `openspec/changes/archive/YYYY-MM-DD-<name>/`
 
-       Then, commit the changes and push them. The PR diff after archive contains the COMPLETE cycle state: all 7 artifacts done, spec synced into main specs, change under archive/.
+       Pending entries in `openspec/learnings.md` never block archive — triage is separate and on-demand via `/sdd:learnings`. Then, commit the changes and push them. The PR diff after archive contains the COMPLETE cycle state: all 7 artifacts done, spec synced into main specs, change under archive/.
+
+    **Autonomous mode (`/sdd:batch`) overrides**: When this apply instruction is run by the `sdd-batch` skill, only the interactive steps it lists are overridden: step 7 archive runs automatically after PR creation instead of asking the user, and PRs are created only (never merged) with the base branch fixed by the batch manifest's stacking chain. Queueing learnings, the retrospective, verify, and subagent-driven development work identically.

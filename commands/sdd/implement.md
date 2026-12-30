@@ -20,4 +20,4 @@ Implement an OpenSpec change using the openspec-superpowers schema.
 
 Do not implement when the state is anything but `"ready"`.
 
-**Implement.** When the guard passes, run `openspec instructions apply --change <name>` and follow its instruction exactly: create a git worktree, drive subagent-driven development task by task, then verify, retrospective, and PR, and finally the promote-learnings step. Never implement plan tasks in the main conversation — always via the worktree and subagents the instruction prescribes.
+**Implement.** When the guard passes, run `openspec instructions apply --change <name>` and follow its instruction exactly: create a git worktree, drive subagent-driven development task by task, then verify, retrospective, queue learnings into `openspec/learnings.md`, PR, and archive. Never implement plan tasks in the main conversation — always via the worktree and subagents the instruction prescribes.
