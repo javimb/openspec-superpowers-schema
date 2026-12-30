@@ -37,11 +37,11 @@ Install the openspec-superpowers schema for OpenSpec into this project:
 2. Verify that the following Superpowers skills are available: brainstorming, writing-plans, using-git-worktrees, subagent-driven-development, finishing-a-development-branch.
 3. Clone https://github.com/javimb/openspec-superpowers-schema to a temp directory.
 4. Copy the `openspec/schemas/openspec-superpowers/` from the cloned repository to `openspec/schemas/openspec-superpowers/` in the current project.
-5. Copy the `/sdd:*` slash commands and the `sdd-explain` and `sdd-learnings` skills, auto-detecting the harness:
+5. Copy the `/sdd:*` slash commands and the `sdd-explain`, `sdd-learnings`, and `sdd-batch` skills, auto-detecting the harness:
    a. Detect the harness from existing project dot-dirs and config (`.claude/`, `.opencode/`, `opencode.json` / `opencode.jsonc`, `CLAUDE.md`, `AGENTS.md`, `.agents/`, `.codex/`, `.cursor/`, `.gemini/`, `.antigravity/`, `.pi/`, `.copilot/`) and from binaries on `PATH` (`claude`, `opencode`, `codex`, `gemini`, `agy`, `pi`, `cursor`).
    b. Copy from the cloned repo:
       - `commands/sdd/` → the harness's commands dir: Claude Code → `.claude/commands/sdd/`, OpenCode → `.opencode/commands/sdd/`.
-      - `skills/sdd-explain/` and `skills/sdd-learnings/` → the harness's skills dir: Claude Code → `.claude/skills/sdd-explain/` and `.claude/skills/sdd-learnings/`, OpenCode → `.opencode/skills/sdd-explain/` and `.opencode/skills/sdd-learnings/` (or `.agents/skills/...`), `.agents/`-aware harnesses (Codex, Cursor, Gemini) → `.agents/skills/sdd-explain/` and `.agents/skills/sdd-learnings/`.
+      - `skills/sdd-explain/`, `skills/sdd-learnings/`, and `skills/sdd-batch/` → the harness's skills dir: Claude Code → `.claude/skills/<skill>/`, OpenCode → `.opencode/skills/<skill>/` (or `.agents/skills/<skill>/`), `.agents/`-aware harnesses (Codex, Cursor, Gemini) → `.agents/skills/<skill>/`.
    c. If exactly one harness is detected, copy there. If several are detected, copy to all of them and list which. If none is detected or it is ambiguous, ask me which harness to target. Harnesses without native slash commands (Codex, Pi) get the skills only.
 6. Run `openspec schema validate openspec-superpowers` to verify.
 7. Run `openspec schemas` and confirm `openspec-superpowers` is listed.
@@ -67,7 +67,7 @@ Upgrade the openspec-superpowers schema for OpenSpec in this project:
 6. Run `openspec schema validate openspec-superpowers` to verify.
 7. If AGENTS.md (or equivalent) contains a workflow-routing section referencing openspec-superpowers, show me the diff between that section and the content of `openspec/schemas/openspec-superpowers/templates/AGENTS.fragment.md` from the cloned repo and follow the same ack pattern from steps 4 and 5. Otherwise, append the fragment as a new section.
 8. If the project's root `.gitattributes` exists, show me the diff between its openspec section (if any) and `openspec/schemas/openspec-superpowers/templates/gitattributes.fragment` from the cloned repo, and follow the same ack pattern from steps 4 and 5. If the file is missing, create it with the fragment's content.
-9. Re-copy the `/sdd:*` slash commands and the `sdd-explain` and `sdd-learnings` skills from the cloned repo, re-detecting the harness as in the install instructions (existing `.claude/`, `.opencode/`, etc.): overwrite `commands/sdd/` into the harness's commands dir and `skills/sdd-explain/` and `skills/sdd-learnings/` into the harness's skills dir. If the harness is ambiguous, ask me.
+9. Re-copy the `/sdd:*` slash commands and the `sdd-explain`, `sdd-learnings`, and `sdd-batch` skills from the cloned repo, re-detecting the harness as in the install instructions (existing `.claude/`, `.opencode/`, etc.): overwrite `commands/sdd/` into the harness's commands dir and `skills/sdd-explain/`, `skills/sdd-learnings/`, and `skills/sdd-batch/` into the harness's skills dir. If the harness is ambiguous, ask me.
 10. Clean up the temp directory.
 11. Show me the final state.
 ```
@@ -90,6 +90,7 @@ The `/sdd:*` commands walk a change through the schema's phases. Each resolves t
 | `/sdd:status` | — (read-only) | Prints one line mapping artifacts to phases, plus the next command |
 | `/sdd:explain` | — (read-only) | Renders design.md or plan.md to a quick HTML page |
 | `/sdd:learnings` | learnings (on demand) | Triages pending promote candidates in `openspec/learnings.md` (promote / decline / keep pending) |
+| `/sdd:batch <source>` | batch (orchestration) | Autonomously runs a source of changes end to end with stacked PRs and a decision ledger |
 | `/sdd:archive` | archive | Syncs specs, archives, merges (pending learnings never block archive) |
 
 #### Step-by-step flow (recommended)
@@ -106,6 +107,19 @@ The `/sdd:*` commands walk a change through the schema's phases. Each resolves t
 #### Learnings inbox
 
 Retrospective §6 promote candidates are never reviewed interactively during apply or archive. Apply step 5 queues them non-interactively into `openspec/learnings.md` (a tracked file with `## Pending` and `## Resolved` sections), merges equivalent pending rules with an occurrence count and new origins, and marks each §6 entry as queued. The PR diff includes the inbox update, and archive proceeds without waiting on candidates. Run `/sdd:learnings` at any time to triage pending entries: promote each to its destination (`AGENTS.md`, `config`, `skill`, `schema`, `memory`, or `one-off`), decline it, or keep it pending. Resolved entries stay in `openspec/learnings.md` as history.
+
+#### Batch mode
+
+```bash
+/sdd:batch ROADMAP.md                 # or a GitHub issues URL/query, Jira/Linear export, or pasted text
+```
+
+`/sdd:batch <source>` hands over a batch of work items and runs them end to end without pausing:
+
+- The `sdd-batch` skill normalizes local Markdown roadmaps, GitHub issues (via `gh`), tool-provided Jira/Linear tickets, or pasted text into an ordered manifest, deciding decomposition, naming, ordering, and dependencies itself and recording the rationale in the ledger.
+- Each manifest item runs through the full schema (brainstorm → design → proposal → specs → plan → apply → verify → retrospective), with apply queuing learnings into `openspec/learnings.md` and archives running automatically after PR creation. The batch never asks the user a question mid-run and never merges PRs.
+- Branches and PRs are chained (stacked) in manifest order: the first PR targets the default branch, and each later PR targets its predecessor's branch.
+- Every decision (with rationale, alternatives, impact, location, and a `low`/`high` risk flag), the manifest, write-backs, and blockers are recorded in a date-prefixed ledger `openspec/batches/YYYY-MM-DD-<slug>.md`, created from `templates/batch.md` on the first change branch and committed cumulatively on each branch so every PR shows the growing ledger. When the run finishes, the ledger is moved to `openspec/batches/archive/YYYY-MM-DD-<slug>.md` on the final branch and kept as history; the date prefix makes recent ledgers easy to sort and find (a new run with a colliding ID gets a suffixed slug instead of overwriting it). A blocked change is logged, its dependents are skipped, independent changes continue, and the final report mirrors the ledger with PR links and suggested review/merge order.
 
 OpenSpec's own `/opsx:*` commands remain available as the native alternative.
 
