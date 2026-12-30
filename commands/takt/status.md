@@ -7,16 +7,16 @@ Report the status of an OpenSpec change using its schema. This is read-only and 
 
 **Resolve the change.** If `$ARGUMENTS` is given, use it as the change name. Otherwise run `openspec list --json`:
 
-- zero active changes → stop and tell the user to start one with `/sdd:new-change`;
+- zero active changes → stop and tell the user to start one with `/takt:new-change`;
 - more than one → ask which change to report;
 - exactly one → use it.
 
 **Read the state.** Run `openspec status --change <name> --json`.
 
-- If the output has no `artifacts` array (the CLI returned a `change_error`), the change is not active. Run `openspec list --archived --json`: if `<name>` is there, read the schema from the archived change's `.openspec.yaml` (`openspec/changes/archive/*-<name>/.openspec.yaml`). If it is `openspec-slim`, print `slim-change ✅ · archive ✅ → Next: (none — change archived)`; otherwise print `new-change ✅ · specs+plan ✅ · implement ✅ · archive ✅ → Next: (none — change archived)`. Stop.
+- If the output has no `artifacts` array (the CLI returned a `change_error`), the change is not active. Run `openspec list --archived --json`: if `<name>` is there, read the schema from the archived change's `.openspec.yaml` (`openspec/changes/archive/*-<name>/.openspec.yaml`). If it is `takt-slim`, print `slim-change ✅ · archive ✅ → Next: (none — change archived)`; otherwise print `new-change ✅ · specs+plan ✅ · implement ✅ · archive ✅ → Next: (none — change archived)`. Stop.
 - Otherwise read `schemaName` and the `artifacts` array (each has an `id` and a `status` of `done`, `ready`, or `blocked`).
 
-**Slim change (`schemaName` is `openspec-slim`).** Render the two slim phases:
+**Slim change (`schemaName` is `takt-slim`).** Render the two slim phases:
 
 | Phase | Artifacts |
 | --- | --- |
@@ -29,13 +29,13 @@ Report the status of an OpenSpec change using its schema. This is read-only and 
 Print one line, then the next command. Use this shape:
 
 ```
-slim-change ⏳ · archive ◻ → Next: /sdd:slim-change
+slim-change ⏳ · archive ◻ → Next: /takt:slim-change
 ```
 
 `Next:` is the first phase, left to right, that is not ✅:
 
-- `slim-change` not ✅ → `/sdd:slim-change`
-- `slim-change` ✅ but `archive` not ✅ → `/sdd:archive`
+- `slim-change` not ✅ → `/takt:slim-change`
+- `slim-change` ✅ but `archive` not ✅ → `/takt:archive`
 
 Print only the line and the next command; offer nothing else unless the user asks.
 
@@ -57,14 +57,14 @@ Print only the line and the next command; offer nothing else unless the user ask
 **Print one line**, then the next command. Use this shape:
 
 ```
-new-change ✅ · specs+plan ⏳ · implement ◻ · archive ◻ → Next: /sdd:specs
+new-change ✅ · specs+plan ⏳ · implement ◻ · archive ◻ → Next: /takt:specs
 ```
 
 `Next:` is the first phase, left to right, that is not ✅:
 
-- `new-change` not ✅ → `/sdd:new-change`
-- `specs+plan` not ✅ → `/sdd:specs`
-- `implement` not ✅ → `/sdd:implement`
-- all three ✅ but `archive` not ✅ → `/sdd:archive`
+- `new-change` not ✅ → `/takt:new-change`
+- `specs+plan` not ✅ → `/takt:specs`
+- `implement` not ✅ → `/takt:implement`
+- all three ✅ but `archive` not ✅ → `/takt:archive`
 
 Print only the line and the next command; offer nothing else unless the user asks.

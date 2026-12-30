@@ -1,11 +1,11 @@
 ---
-name: sdd-batch
+name: takt-batch
 description: Implement a batch of changes (roadmap, GitHub issues, Jira/Linear, or pasted backlog) end to end autonomously with one OpenSpec change per item, stacked branches/PRs, and a decision ledger.
 ---
 
-# sdd-batch
+# takt-batch
 
-Turn a batch source into a stack of completed, archived OpenSpec changes and PRs. Act as the orchestrator: normalize the source into a manifest, then run each item through the openspec-superpowers schema in order without pausing for questions. The schema's artifact and apply instructions remain the single source of truth for each change; this skill overrides only the interactive steps listed below.
+Turn a batch source into a stack of completed, archived OpenSpec changes and PRs. Act as the orchestrator: normalize the source into a manifest, then run each item through the takt schema in order without pausing for questions. The schema's artifact and apply instructions remain the single source of truth for each change; this skill overrides only the interactive steps listed below.
 
 ## Safety rails
 
@@ -41,7 +41,7 @@ If the source cannot be fetched or parsed at all, report the blocker clearly and
 
 ## 2. Batch ledger
 
-Track the run in `openspec/batches/<batch-id>.md`, created from `openspec/schemas/openspec-superpowers/templates/batch.md` on the first change branch before implementing change 1 (fill in Source and Manifest first). Commit and update it cumulatively on each stacked branch so every PR shows the growing manifest, decisions, and status, and chain-merge order stays conflict-free.
+Track the run in `openspec/batches/<batch-id>.md`, created from `openspec/schemas/takt/templates/batch.md` on the first change branch before implementing change 1 (fill in Source and Manifest first). Commit and update it cumulatively on each stacked branch so every PR shows the growing manifest, decisions, and status, and chain-merge order stays conflict-free.
 
 **Lifecycle:**
 
@@ -62,9 +62,9 @@ Required sections (see the template):
 
 ## 3. Orchestration loop (per change, in manifest order)
 
-For each manifest item, run the openspec-superpowers schema phases end to end. Use `openspec instructions <artifact> --change <name>` and the apply instruction; do not re-encode or skip their procedures. The batch overrides only the interactive steps below.
+For each manifest item, run the takt schema phases end to end. Use `openspec instructions <artifact> --change <name>` and the apply instruction; do not re-encode or skip their procedures. The batch overrides only the interactive steps below.
 
-1. **Plan phases**: start the change's branch from its manifest base branch first (default branch for the first change, predecessor branch for later changes) so every artifact, the batch ledger, and source updates land on that branch. On the first change branch, create `openspec/batches/<batch-id>.md` from `openspec/schemas/openspec-superpowers/templates/batch.md` (if it does not already exist for this run) and update the Manifest before implementing. Scaffold the change (`openspec new change <name>` using the project's openspec-superpowers schema) and run **brainstorm → design → proposal → specs → plan** in order. When an instruction asks the user clarifying questions or approval, decide autonomously, record the decision (rationale, alternatives, impact, risk flag) in the ledger, and continue. Follow output redirection into `openspec/changes/<name>/`. Commit the plan-phase artifacts on the change branch before apply.
+1. **Plan phases**: start the change's branch from its manifest base branch first (default branch for the first change, predecessor branch for later changes) so every artifact, the batch ledger, and source updates land on that branch. On the first change branch, create `openspec/batches/<batch-id>.md` from `openspec/schemas/takt/templates/batch.md` (if it does not already exist for this run) and update the Manifest before implementing. Scaffold the change (`openspec new change <name>` using the project's takt schema) and run **brainstorm → design → proposal → specs → plan** in order. When an instruction asks the user clarifying questions or approval, decide autonomously, record the decision (rationale, alternatives, impact, risk flag) in the ledger, and continue. Follow output redirection into `openspec/changes/<name>/`. Commit the plan-phase artifacts on the change branch before apply.
 2. **Apply**: execute on that change branch via git worktree + subagent-driven development per the apply instruction (`superpowers:using-git-worktrees`, `subagent-driven-development`, transitive TDD and code review). Record deferred minors, scope interpretations, review findings, and fix choices in the ledger.
 3. **Verify → retrospective → queue learnings**: produce `verify.md` and `retrospective.md` per the schema. Apply step 5 queues every §6 promote candidate into `openspec/learnings.md` and marks the retrospective §6 entries as queued — **never auto-decline candidates for lack of a prompt**. List the queued entry IDs (and any dedupe merges) in the ledger and final report. Fix blocking verify findings and re-verify before proceeding.
 4. **PR**: create the PR only (never merge), with its base branch set by the manifest stacking chain and body filled per the PR body template. Include high-impact or scope-changing decisions in the PR's review/decision section so reviewers can spot-check them.
@@ -72,7 +72,7 @@ For each manifest item, run the openspec-superpowers schema phases end to end. U
 6. **Proceed** to the next change without pausing.
 7. **Finish the run (last change only)**: after the final change's archive and write-backs, update the ledger's Final summary, then `git mv` the ledger from `openspec/batches/<batch-id>.md` to `openspec/batches/archive/<batch-id>.md`, commit, and push it on the final change branch so the final PR includes the archive move. If the run ended without any change branch/PR, leave the ledger at its active path and report why.
 
-**Promote-learnings override**: queued in `openspec/learnings.md`, with entry IDs listed in the ledger/final report for later `/sdd:learnings` triage. Nothing is auto-declined.
+**Promote-learnings override**: queued in `openspec/learnings.md`, with entry IDs listed in the ledger/final report for later `/takt:learnings` triage. Nothing is auto-declined.
 **Archive override**: apply step 7 runs automatically after PR creation; no user prompt.
 **PR override**: create only, never merge; base branch comes from the manifest chain.
 
