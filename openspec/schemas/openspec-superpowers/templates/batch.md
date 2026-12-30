@@ -1,4 +1,4 @@
-# Batch: <slug>
+# Batch: <YYYY-MM-DD>-<slug>
 
 ## Source
 
@@ -6,7 +6,7 @@
 - **Type**: <local-roadmap | github-issues | jira | linear | pasted-text>
 - **Adapter**: <tool/command used to fetch and normalize the source>
 - **Retrieved**: <YYYY-MM-DDTHH:MM:SSZ>
-- **Batch slug**: `<slug>`
+- **Batch ID**: `<YYYY-MM-DD>-<slug>` (date = batch start date)
 
 ## Manifest
 
