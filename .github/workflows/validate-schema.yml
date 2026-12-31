@@ -5,6 +5,8 @@ on:
     paths:
       - "openspec/schemas/**"
       - "scripts/check-shared-templates.sh"
+      - "scripts/check-site.mjs"
+      - "site/**"
   push:
     branches:
       - main
@@ -31,3 +33,6 @@ jobs:
 
       - name: Check shared spec.md template is byte-identical
         run: ./scripts/check-shared-templates.sh
+
+      - name: Check landing page
+        run: node scripts/check-site.mjs
