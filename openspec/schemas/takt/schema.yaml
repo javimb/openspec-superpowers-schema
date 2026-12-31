@@ -189,6 +189,8 @@ artifacts:
       plan.md is the sole implementation checklist and progress ledger — its `- [ ]` checkboxes are what the apply phase tracks and verify audits, so every unit of work MUST be a checkbox.
 
       Task markers for no-behavior tasks: a task that changes no behavior (config or version values, generated code, docs) has no RED step. The implementer subagent can't ask a human for the TDD skill's config exception, so such a task's step says `No new test: <why>` and names the existing command that verifies it. The exemption is granted at plan review, not by the implementer.
+
+      Guard and redirect snippets (plan review): when a task adds or changes a redirect, route guard, or gated render, its snippet MUST handle every non-ready state named by the spec scenario — not only the happy-path terminal condition. For example, a scenario that says "redirects ... without rendering the form" or names a loading/error state requires the snippet to redirect/gate on every non-ready status and render only when the state is ready. Read the scenario wording literally against the snippet; do not approve a plan whose guard can render or proceed while a named non-ready state is active.
     requires:
       - proposal
       - specs
@@ -400,6 +402,10 @@ apply:
        Reviewers grade a violation of either rule set as Important.
 
        Spec-failure severity — a failed spec scenario is at least Important in a task review, never Minor — even when the code matches the plan. The specs are the contract.
+
+       Spec scenario wording — literal guard check: during task review, check spec scenario wording literally against the plan snippet and the diff. When a scenario says "without rendering X" or names a loading/error/non-ready state, verify the guard or redirect gates on every non-ready status, not just the happy-path terminal condition. A guard that can render X or proceed while a named non-ready state is active fails the scenario; grade it at least Important (same as spec-failure severity). Check the plan snippet against the scenario wording too, not only the implemented code.
+
+       Every task commit stays green — pull forward a known planned minimal fix: every task commit MUST leave the full test suite green so history stays bisectable. When a task's diff makes the full suite red and the fix is already planned in a later task, PREFER pulling that known minimal fix forward into the current task (and keep the later task's new-feature tests and remaining scope where they belong). Record a ruling in the SDD ledger naming the later task, the pulled-forward fix, and why the current commit would otherwise be red. Do not leave a commit red for a later task to repair, and do not pull forward unrelated later-task work.
 
        Verify-only tasks — no-diff review path: when a plan task is explicitly verification-only with no expected file changes (it changes no files and produces no commit when all checks pass), do NOT create an empty commit to manufacture a diff, and skip `review-package` (its empty-range guard stays correct for normal tasks). Dispatch the task reviewer with the task brief, the implementer's report, and the current artifact/tree state (explicit file paths and the checks to inspect) in place of the review package. The task still receives a full spec-compliance and quality review; only the diff package is replaced. Record the no-diff review and its verdict in the SDD ledger.
 
