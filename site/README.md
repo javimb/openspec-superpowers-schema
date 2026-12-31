@@ -9,7 +9,9 @@ site only paraphrases the intro and links out to GitHub.
 1. **Pages source** — repo Settings → Pages → Build and deployment →
    Source: **GitHub Actions**.
 2. **Custom domain** — Settings → Pages → Custom domain:
-   `takt.javimb.com` (also declared in `site/CNAME`).
+   `takt.javimb.com`. With GitHub Actions publishing, the custom domain
+   is read only from repository settings; a `CNAME` file in the artifact
+   is ignored, so this site does not ship one.
 3. **DNS** — add a `CNAME` record for host `takt` pointing to
    `javimb.github.io`.
 

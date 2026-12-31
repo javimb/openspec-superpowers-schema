@@ -11,7 +11,6 @@ const readmePath = join(root, "README.md");
 const siteDir = join(root, "site");
 const indexHtmlPath = join(siteDir, "index.html");
 const stylesPath = join(siteDir, "styles.css");
-const cnamePath = join(siteDir, "CNAME");
 
 const failures = [];
 const fail = (message) => failures.push(message);
@@ -24,14 +23,9 @@ if (existsSync(validateWorkflowPath)) {
   }
 }
 
-const requiredFiles = [indexHtmlPath, stylesPath, cnamePath];
+const requiredFiles = [indexHtmlPath, stylesPath];
 for (const file of requiredFiles) {
   if (!existsSync(file)) fail(`missing required file: ${file.replace(root + "/", "")}`);
-}
-
-const cname = existsSync(cnamePath) ? readFileSync(cnamePath, "utf8") : "";
-if (existsSync(cnamePath) && cname.trim() !== "takt.javimb.com") {
-  fail(`site/CNAME must be exactly "takt.javimb.com", got ${JSON.stringify(cname)}`);
 }
 
 const html = existsSync(indexHtmlPath) ? readFileSync(indexHtmlPath, "utf8") : "";
