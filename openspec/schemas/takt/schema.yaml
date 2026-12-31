@@ -393,6 +393,8 @@ apply:
 
        Spec-failure severity — a failed spec scenario is at least Important in a task review, never Minor — even when the code matches the plan. The specs are the contract.
 
+       Verify-only tasks — no-diff review path: when a plan task is explicitly verification-only with no expected file changes (it changes no files and produces no commit when all checks pass), do NOT create an empty commit to manufacture a diff, and skip `review-package` (its empty-range guard stays correct for normal tasks). Dispatch the task reviewer with the task brief, the implementer's report, and the current artifact/tree state (explicit file paths and the checks to inspect) in place of the review package. The task still receives a full spec-compliance and quality review; only the diff package is replaced. Record the no-diff review and its verdict in the SDD ledger.
+
        This schema does NOT support `superpowers:executing-plans` as a fallback for non-subagent platforms. Per its SKILL.md, executing-plans does not transitively activate TDD or code-review — defeating the rigor that Superpowers brings. If your platform lacks subagent support, use the built-in `spec-driven` schema instead of this one.
 
     3. **Verification**: When all tasks are done, produce the `verify` artifact by invoking **openspec-verify-change** to check completeness, correctness, and coherence. Re-run verify until all blocking issues are resolved.
