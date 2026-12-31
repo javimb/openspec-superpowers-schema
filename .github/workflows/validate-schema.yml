@@ -7,6 +7,7 @@ on:
       - "scripts/check-shared-templates.sh"
       - "scripts/check-site.mjs"
       - "site/**"
+      - "README.md"
   push:
     branches:
       - main

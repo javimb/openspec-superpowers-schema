@@ -16,6 +16,14 @@ const cnamePath = join(siteDir, "CNAME");
 const failures = [];
 const fail = (message) => failures.push(message);
 
+const validateWorkflowPath = join(root, ".github/workflows/validate-schema.yml");
+if (existsSync(validateWorkflowPath)) {
+  const workflow = readFileSync(validateWorkflowPath, "utf8");
+  if (!/^\s*-\s*"README\.md"\s*$/m.test(workflow)) {
+    fail('validate-schema.yml paths must include "README.md" so README drift is checked on PRs');
+  }
+}
+
 const requiredFiles = [indexHtmlPath, stylesPath, cnamePath];
 for (const file of requiredFiles) {
   if (!existsSync(file)) fail(`missing required file: ${file.replace(root + "/", "")}`);
