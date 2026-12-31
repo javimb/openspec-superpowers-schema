@@ -130,6 +130,12 @@ artifacts:
         detail in scenarios. OpenSpec `--strict` warns when a requirement exceeds 500
         characters; for MODIFIED blocks the warning fires when the replacement is over
         500 characters and longer than the current requirement text.
+      - When a change updates behavior covered by an existing requirement that already
+        exceeds 500 characters, do NOT rewrite or condense it under `## MODIFIED
+        Requirements` to clear the warning: condensing silently drops rules the current
+        spec still relies on. Leave the existing requirement verbatim (no MODIFIED
+        block) and add a focused `## ADDED Requirements` requirement (under 500
+        characters, with scenarios) for the new behavior.
 
       MODIFIED requirements workflow:
 
@@ -147,8 +153,10 @@ artifacts:
 
       Validation (before committing the specs artifact):
       - Run `openspec validate <change> --strict --json` and fix every error and
-        warning (requirement length, omitted scenarios, missing scenarios, Purpose
-        length) before committing.
+        new warning (requirement length on new text, omitted scenarios, missing
+        scenarios, Purpose length) before committing. Never silence a warning by
+        condensing a pre-existing >500-character requirement; use the ADDED
+        requirement approach above instead.
 
       Specs should be testable - each scenario is a potential test case.
     requires:

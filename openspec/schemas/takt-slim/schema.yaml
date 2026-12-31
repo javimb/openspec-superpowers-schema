@@ -61,6 +61,12 @@ artifacts:
         detail in scenarios. OpenSpec `--strict` warns when a requirement
         exceeds 500 characters; for MODIFIED blocks the warning fires when the
         replacement is over 500 characters and longer than the current text.
+      - When an existing requirement already exceeds 500 characters and the
+        change needs to update its behavior, do NOT rewrite or condense it
+        under MODIFIED to clear the warning: condensing silently drops rules
+        the current spec still relies on. Leave it verbatim (no MODIFIED block)
+        and add a focused ADDED requirement (under 500 characters, with
+        scenarios) for the new behavior.
       - MODIFIED must copy the entire existing requirement block (from
         `### Requirement:` through all scenarios) under the exact same
         normalized header, then edit it to reflect the new behavior. Preserve
@@ -71,9 +77,11 @@ artifacts:
         FROM:/TO: with code-fence headers.
 
       Validation (before committing the delta specs): run
-      `openspec validate <change> --strict --json` and fix every error and
-      warning (requirement length, omitted scenarios, missing scenarios,
-      Purpose length) before committing.
+      `openspec validate <change> --strict --json` and fix every error and new
+      warning (requirement length on new text, omitted scenarios, missing
+      scenarios, Purpose length) before committing. Never silence a warning by
+      condensing a pre-existing >500-character requirement; use the ADDED
+      requirement approach above instead.
 
       Write one delta file per affected capability at
       `specs/<capability>/spec.md` under the change directory, following the
