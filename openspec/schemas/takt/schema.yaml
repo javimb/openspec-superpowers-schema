@@ -125,15 +125,30 @@ artifacts:
       - **CRITICAL**: Scenarios MUST use exactly 4 hashtags (`####`). Using 3 hashtags or bullets will fail silently.
       - Every requirement MUST have at least one scenario.
 
+      Requirement length:
+      - Keep each `### Requirement:` description paragraph under 500 characters and put
+        detail in scenarios. OpenSpec `--strict` warns when a requirement exceeds 500
+        characters; for MODIFIED blocks the warning fires when the replacement is over
+        500 characters and longer than the current requirement text.
+
       MODIFIED requirements workflow:
 
       1. Locate the existing requirement in openspec/specs/<capability>/spec.md
       2. Copy the ENTIRE requirement block (from `### Requirement:` through all scenarios)
       3. Paste under `## MODIFIED Requirements` and edit to reflect new behavior
       4. Ensure header text matches exactly (whitespace-insensitive)
+      5. Preserve EVERY existing `#### Scenario:` header from the current spec verbatim
+         (names and count); do not rename or drop scenarios while rewriting the
+         requirement. A MODIFIED block replaces the whole requirement, so OpenSpec
+         rejects any block that omits a scenario the current spec still has.
 
       Common pitfall: Using MODIFIED with partial content loses detail at archive time.
       If adding new concerns without changing existing behavior, use ADDED instead.
+
+      Validation (before committing the specs artifact):
+      - Run `openspec validate <change> --strict --json` and fix every error and
+        warning (requirement length, omitted scenarios, missing scenarios, Purpose
+        length) before committing.
 
       Specs should be testable - each scenario is a potential test case.
     requires:
