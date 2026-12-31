@@ -57,12 +57,23 @@ artifacts:
       - Each requirement is `### Requirement: <name>` and uses SHALL/MUST.
       - Each requirement has at least one `#### Scenario: <name>` using
         WHEN/THEN; scenarios use exactly four hashtags.
+      - Keep each requirement description paragraph under 500 characters; put
+        detail in scenarios. OpenSpec `--strict` warns when a requirement
+        exceeds 500 characters; for MODIFIED blocks the warning fires when the
+        replacement is over 500 characters and longer than the current text.
       - MODIFIED must copy the entire existing requirement block (from
         `### Requirement:` through all scenarios) under the exact same
-        normalized header, then edit it to reflect the new behavior. Never use
+        normalized header, then edit it to reflect the new behavior. Preserve
+        EVERY existing `#### Scenario:` header verbatim (names and count); do
+        not rename or drop scenarios while rewriting the requirement. Never use
         MODIFIED with partial content.
       - REMOVED must include **Reason** and **Migration**; RENAMED uses
         FROM:/TO: with code-fence headers.
+
+      Validation (before committing the delta specs): run
+      `openspec validate <change> --strict --json` and fix every error and
+      warning (requirement length, omitted scenarios, missing scenarios,
+      Purpose length) before committing.
 
       Write one delta file per affected capability at
       `specs/<capability>/spec.md` under the change directory, following the
