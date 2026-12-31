@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>takt — Spec-driven development at the pace you set</title>
+  <meta name="description" content="takt is a workflow layer for OpenSpec and Superpowers. Run a change step by step behind human-reviewed gates, or hand a whole roadmap to hands-off batch mode.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./">takt</a>
+    <nav aria-label="Primary">
+      <a href="https://github.com/javimb/takt">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-heading">
+      <p class="kicker">OpenSpec × Superpowers</p>
+      <h1 id="hero-heading">takt</h1>
+      <p class="tagline">Spec-driven development at the pace you set.</p>
+      <p class="pitch">A workflow layer for OpenSpec and Superpowers. OpenSpec’s artifact governance defines the <strong>what</strong>, Superpowers’ execution skills define the <strong>how</strong>, and takt ties them together — with the same evidence gates and learning loop in both modes.</p>
+      <p class="cta"><a class="button" href="https://github.com/javimb/takt/blob/main/README.md">Read the docs on GitHub</a></p>
+    </section>
+
+    <section aria-labelledby="modes-heading">
+      <h2 id="modes-heading">Choose your pace</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Step-by-step</h3>
+          <p>You approve each gate — brainstorm, specs, plan, implementation, archive — slow and deliberate.</p>
+          <a href="https://github.com/javimb/takt/blob/main/README.md#choose-your-pace">Step-by-step workflow →</a>
+        </article>
+        <article class="card">
+          <h3>Hands-off batch</h3>
+          <p>Hand over a roadmap, issue list, or pasted text and let it run end to end with stacked PRs and a decision ledger.</p>
+          <a href="https://github.com/javimb/takt/blob/main/README.md#batch-mode">Batch mode →</a>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="install-heading">
+      <h2 id="install-heading">Install</h2>
+      <p>Install OpenSpec and Superpowers first, then copy this prompt into your agent.</p>
+      <details>
+        <summary>Install prompt</summary>
+        <pre><code id="install-prompt">Install the takt workflow for OpenSpec into this project:
+
+1. Verify that the project has an `openspec/` directory (if missing, ask me to configure OpenSpec in this project with `openspec init` and to enable all commands with `openspec config profile`).
+2. Verify that the following Superpowers skills are available: brainstorming, writing-plans, using-git-worktrees, subagent-driven-development, finishing-a-development-branch.
+3. Clone https://github.com/javimb/takt to a temp directory.
+4. Copy both `openspec/schemas/takt/` and `openspec/schemas/takt-slim/` from the cloned repository to `openspec/schemas/takt/` and `openspec/schemas/takt-slim/` in the current project.
+5. Copy the `/takt:*` slash commands and the `takt-explain`, `takt-learnings`, and `takt-batch` skills, auto-detecting the harness:
+   a. Detect the harness from existing project dot-dirs and config (`.claude/`, `.opencode/`, `opencode.json` / `opencode.jsonc`, `CLAUDE.md`, `AGENTS.md`, `.agents/`, `.codex/`, `.cursor/`, `.gemini/`, `.antigravity/`, `.pi/`, `.copilot/`) and from binaries on `PATH` (`claude`, `opencode`, `codex`, `gemini`, `agy`, `pi`, `cursor`).
+   b. Copy from the cloned repo:
+      - `commands/takt/` → the harness's commands dir: Claude Code → `.claude/commands/takt/`, OpenCode → `.opencode/commands/takt/`.
+      - `skills/takt-explain/`, `skills/takt-learnings/`, and `skills/takt-batch/` → the harness's skills dir: Claude Code → `.claude/skills/&lt;skill&gt;/`, OpenCode → `.opencode/skills/&lt;skill&gt;/` (or `.agents/skills/&lt;skill&gt;/`), `.agents/`-aware harnesses (Codex, Cursor, Gemini) → `.agents/skills/&lt;skill&gt;/`.
+   c. If exactly one harness is detected, copy there. If several are detected, copy to all of them and list which. If none is detected or it is ambiguous, ask me which harness to target. Harnesses without native slash commands (Codex, Pi) get the skills only.
+6. Run `openspec schema validate takt` and `openspec schema validate takt-slim` to verify.
+7. Run `openspec schemas` and confirm both `takt` and `takt-slim` are listed.
+8. Edit `openspec/config.yaml` to use `schema: takt` (the main schema; slim changes opt in with `openspec new change &lt;name&gt; --schema takt-slim`).
+9. If AGENTS.md (or equivalent) exists, append `openspec/schemas/takt/templates/AGENTS.fragment.md` as a new section. Otherwise, ask me to create it based on the fragment.
+10. Merge `openspec/schemas/takt/templates/gitattributes.fragment` into the project's root `.gitattributes`: if the file is missing, create it with the fragment's content; otherwise append the fragment's lines (merging any existing section for the same paths).
+11. Clean up the temp directory.
+12. Show me the final state.</code></pre>
+        <button id="copy-install" type="button" hidden>Copy install prompt</button>
+      </details>
+    </section>
+
+    <section aria-labelledby="docs-heading">
+      <h2 id="docs-heading">Docs</h2>
+      <ul class="doc-links">
+        <li><a href="https://github.com/javimb/takt/blob/main/README.md">README</a></li>
+        <li><a href="https://github.com/javimb/takt/blob/main/README.md#requirements">Requirements</a></li>
+        <li><a href="https://github.com/javimb/takt/blob/main/README.md#commands">Commands</a></li>
+        <li><a href="https://github.com/javimb/takt">Repository</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      <a href="https://github.com/javimb/takt">GitHub</a> ·
+      <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> ·
+      <a href="https://github.com/obra/superpowers">Superpowers</a> ·
+      <a href="https://github.com/javimb/takt/blob/main/LICENSE">MIT License</a>
+    </p>
+  </footer>
+
+  <script>
+    (() => {
+      const button = document.getElementById("copy-install");
+      const prompt = document.getElementById("install-prompt");
+      if (!button || !prompt || !navigator.clipboard?.writeText) return;
+      button.hidden = false;
+      let resetTimer;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(prompt.textContent);
+          button.textContent = "Copied";
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(prompt);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = "Press Ctrl/⌘+C to copy";
+        }
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          button.textContent = "Copy install prompt";
+        }, 2000);
+      });
+    })();
+  </script>
+</body>
+</html>
